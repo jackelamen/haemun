@@ -8,7 +8,7 @@ const CAT_COLOR = { beauty: '#C1272D', fashion: '#0B0B0C', wellness: '#1F3F8C', 
 // Company registration (ACRA business profile). Set CONTACT_EMAIL when there
 // is a public address; until then every "write to us" line stays hidden.
 const COMPANY = { name: 'Haemun Pte. Ltd.', uen: '202654912M', street: '51 Goldhill Plaza, #07-07', postal: 'Singapore 308900', incorporated: '27 November 2026', year: '2026' };
-const CONTACT_EMAIL = '';
+const CONTACT_EMAIL = 'info@haemun.com';
 
 const WP_SITE = 'https://checkout.haemun.com';
 // API calls go to /wp-json on this site's own domain, which vercel.json
@@ -277,7 +277,7 @@ const T = {
     aHow: 'How we work', aHowSub: 'From a maker in Korea to a shelf in Singapore.',
     how: [['01', 'Select', 'We visit every maker in person. Fewer than one in twenty are taken on.'], ['02', 'Verify', 'Batches are tested and documented before shipping. Services are reviewed in person.'], ['03', 'Comply', 'HSA, AVS and customs requirements are handled by us, category by category.'], ['04', 'Deliver', 'Shipped by sea to Singapore, then delivered across Southeast Asia.']],
     aCo: 'The company', aCoSub: 'Haemun Pte. Ltd.',
-    facts: [['Registered office', '51 Goldhill Plaza, #07-07, Singapore 308900'], ['Sourcing office', 'Seoul, South Korea'], ['Incorporated', '27 November 2026, Singapore'], ['Company type', 'Exempt private company limited by shares'], ['Registration', 'UEN 202654912M']], factContact: 'Contact',
+    facts: [['Registered office', '51 Goldhill Plaza, #07-07, Singapore 308900'], ['Incorporated', '27 November 2026, Singapore'], ['Company type', 'Exempt private company limited by shares'], ['Registration', 'UEN 202654912M']], factContact: 'Contact',
     tradeH: 'For retailers, clinics and stockists.', tradeB: 'Trade accounts see wholesale tiers, minimum orders and compliance dossiers across every category.', tradeCta: 'Visit Haemun Trade',
     footer: 'Korea to Singapore, by sea.', fHouse: 'House', fHelp: 'Help', fShip: 'Shipping', fReturns: 'Returns', fContact: 'Contact',
     shipTo: (n) => `You are ${n} away from complimentary delivery.`, shipDone: 'Complimentary delivery unlocked.', pairs: 'Pairs well with', related: 'You may also like', addShort: 'Add +',
@@ -318,7 +318,7 @@ const T = {
     aHow: '일하는 방식', aHowSub: '한국의 메이커에서 싱가포르의 매대까지.',
     how: [['01', '선택', '모든 메이커를 직접 방문합니다. 스무 곳 중 한 곳 미만만 입점합니다.'], ['02', '검증', '배치를 검사하고 기록합니다. 서비스는 직접 확인합니다.'], ['03', '준수', 'HSA, AVS, 통관 요건을 카테고리별로 처리합니다.'], ['04', '배송', '바다로 싱가포르까지, 그리고 동남아시아 전역으로.']],
     aCo: '회사', aCoSub: 'Haemun Pte. Ltd.',
-    facts: [['등록 사무소', '51 Goldhill Plaza, #07-07, Singapore 308900'], ['소싱 사무소', '대한민국 서울'], ['설립', '2026년 11월 27일, 싱가포르'], ['법인 형태', '비공개 주식회사 (Exempt Private Company)'], ['등록번호', 'UEN 202654912M']], factContact: '문의',
+    facts: [['등록 사무소', '51 Goldhill Plaza, #07-07, Singapore 308900'], ['설립', '2026년 11월 27일, 싱가포르'], ['법인 형태', '비공개 주식회사 (Exempt Private Company)'], ['등록번호', 'UEN 202654912M']], factContact: '문의',
     tradeH: '리테일러, 클리닉, 입점사를 위해.', tradeB: '입점사 계정은 모든 카테고리의 도매 단가, 최소 주문량, 규정 준수 자료를 볼 수 있습니다.', tradeCta: '해문 트레이드 보기',
     footer: '한국에서 싱가포르로, 바다 건너.', fHouse: '하우스', fHelp: '도움말', fShip: '배송', fReturns: '반품', fContact: '문의',
     shipTo: (n) => `${n} 더 담으면 무료 배송입니다.`, shipDone: '무료 배송이 적용됩니다.', pairs: '함께 쓰기 좋은 제품', related: '이런 제품은 어떠세요', addShort: '담기 +',

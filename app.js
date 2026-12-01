@@ -928,7 +928,7 @@ function routeAndFooter(t) {
     <div class="f-col f-brand"><img class="f-lockup" src="assets/logo/haemun-logo-horizontal.svg" alt="Haemun" width="210" height="80" loading="lazy"><div class="muted">${t.footer}</div></div>
     <div class="f-col"><div class="f-h">${t.shop}</div>${CATS.map((c) => `<button class="tlink f-link" data-action="goCat" data-cat="${c}">${t.cats[c]}</button>`).join('')}</div>
     <div class="f-col"><div class="f-h">${t.fHouse}</div><button class="tlink f-link" data-action="nav" data-view="drop">${t.volume}</button><button class="tlink f-link" data-action="nav" data-view="drops">${t.pastDrops}</button><button class="tlink f-link" data-action="nav" data-view="brands">${t.brands}</button><button class="tlink f-link" data-action="nav" data-view="journal">${t.journal}</button><button class="tlink f-link" data-action="nav" data-view="about">${t.about}</button><button class="tlink f-link" data-action="enableTrade">${t.trade}</button></div>
-    <div class="f-col"><div class="f-h">${t.fHelp}</div><div class="muted">${t.fShip}<br>${t.fReturns}<br>${t.fContact}</div></div>
+    <div class="f-col"><div class="f-h">${t.fHelp}</div><div class="muted">${t.fShip}<br>${t.fReturns}<br>${CONTACT_EMAIL ? `<a href="mailto:${CONTACT_EMAIL}">${t.fContact}</a>` : t.fContact}</div></div>
     <div class="f-col"><div class="f-h">Singapore</div><div class="muted">${COMPANY.name}<br>${COMPANY.street}<br>${COMPANY.postal}<br>UEN ${COMPANY.uen}<br>© ${COMPANY.year}</div></div>
   </footer>`;
 }
