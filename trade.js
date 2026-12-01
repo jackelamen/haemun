@@ -198,7 +198,7 @@ function tradeHtml(t) {
   </section>
 
   <section class="tr-sec" id="tr-faq">
-    <div class="tr-head"><span class="sec-no">06</span><h2>Questions</h2><p>Anything else, write to us at [EMAIL].</p></div>
+    <div class="tr-head"><span class="sec-no">06</span><h2>Questions</h2><p>${CONTACT_EMAIL ? `Anything else, write to us at <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.` : 'Anything else, ask us through the application above.'}</p></div>
     <div class="tr-faq">${TR_FAQ.map(([q, a], i) => `<div class="tr-q${TRADE.faq === i + 1 ? ' open' : ''}"><button data-tr="faq" data-i="${i + 1}"><span>${q}</span><span class="tr-plus">${TRADE.faq === i + 1 ? '−' : '+'}</span></button>${TRADE.faq === i + 1 ? `<p>${a}</p>` : ''}</div>`).join('')}</div>
   </section>
   </div>`;

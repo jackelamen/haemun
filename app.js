@@ -799,7 +799,8 @@ function aboutHtml(t) {
       <span class="ab-cat-t"><span class="cat-name">${dotHtml(CAT_COLOR[c])}${t.cats[c]}</span><span class="cat-desc">${t.catDesc[c]}</span></span>
       <span class="mono small muted">${catCount(c)}</span>
     </button>`).join('');
-  const facts = t.facts.map(([k, v]) => `<div class="fact"><span class="cap muted">${k}</span><span>${v}</span></div>`).join('');
+  const factRows = CONTACT_EMAIL ? t.facts.concat([[t.factContact, `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`]]) : t.facts;
+  const facts = factRows.map(([k, v]) => `<div class="fact"><span class="cap muted">${k}</span><span>${v}</span></div>`).join('');
   return `
   <section class="ab-hero">
     <img class="ab-hero-img" src="assets/about/makers.jpg" alt="">
@@ -928,7 +929,7 @@ function routeAndFooter(t) {
     <div class="f-col"><div class="f-h">${t.shop}</div>${CATS.map((c) => `<button class="tlink f-link" data-action="goCat" data-cat="${c}">${t.cats[c]}</button>`).join('')}</div>
     <div class="f-col"><div class="f-h">${t.fHouse}</div><button class="tlink f-link" data-action="nav" data-view="drop">${t.volume}</button><button class="tlink f-link" data-action="nav" data-view="drops">${t.pastDrops}</button><button class="tlink f-link" data-action="nav" data-view="brands">${t.brands}</button><button class="tlink f-link" data-action="nav" data-view="journal">${t.journal}</button><button class="tlink f-link" data-action="nav" data-view="about">${t.about}</button><button class="tlink f-link" data-action="enableTrade">${t.trade}</button></div>
     <div class="f-col"><div class="f-h">${t.fHelp}</div><div class="muted">${t.fShip}<br>${t.fReturns}<br>${t.fContact}</div></div>
-    <div class="f-col"><div class="f-h">Singapore</div><div class="muted">Haemun Pte. Ltd.<br>[ADDRESS]<br>© 2026</div></div>
+    <div class="f-col"><div class="f-h">Singapore</div><div class="muted">${COMPANY.name}<br>${COMPANY.street}<br>${COMPANY.postal}<br>UEN ${COMPANY.uen}<br>© ${COMPANY.year}</div></div>
   </footer>`;
 }
 
@@ -948,7 +949,7 @@ function pdpHtml(t) {
     fashion: [['Origin', 'Made in Korea'], ['Materials', 'Fibre content labelled in English and Korean']],
     medical: [['Providers', 'Licensed Korean medical institutions'], ['Accreditation', '[PROVIDER ACCREDITATION]'], ['Booking', 'Only after a consultation with the provider']],
   }[raw.cat];
-  const rows = state.tab === 'form' ? (raw.form || []) : state.tab === 'prov' ? raw.prov : comp.concat([['Importer', 'Haemun Pte. Ltd., Singapore']]);
+  const rows = state.tab === 'form' ? (raw.form || []) : state.tab === 'prov' ? raw.prov : comp.concat([['Importer', `${COMPANY.name} (UEN ${COMPANY.uen}), Singapore`]]);
   const tabs = [['form', t.tabF], ['prov', t.tabP], ['spec', t.tabS]].map(([id, label]) => `<button class="tlink" data-action="setTab" data-tab="${id}" style="${state.tab === id ? 'color:#0B0B0C;text-decoration:underline' : 'color:#7A7A78'}">${label}</button>`).join('');
   const qtyBlock = svc ? '' : `<div class="qty"><button data-action="qty" data-delta="-1">−</button><span class="mono">${state.qty}</span><button data-action="qty" data-delta="1">+</button></div>`;
   const related = suggest(raw, [raw.id], 3);

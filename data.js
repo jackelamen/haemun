@@ -5,6 +5,11 @@ const CAT_COLOR = { beauty: '#C1272D', fashion: '#0B0B0C', wellness: '#1F3F8C', 
 // own tables, not a plain WordPress post. The Store API is WooCommerce's
 // public, no-auth-required endpoint meant for exactly this (a separate
 // storefront) — no API keys, no ACF setup needed.
+// Company registration (ACRA business profile). Set CONTACT_EMAIL when there
+// is a public address; until then every "write to us" line stays hidden.
+const COMPANY = { name: 'Haemun Pte. Ltd.', uen: '202654912M', street: '51 Goldhill Plaza, #07-07', postal: 'Singapore 308900', incorporated: '27 November 2026', year: '2026' };
+const CONTACT_EMAIL = '';
+
 const WP_SITE = 'https://checkout.haemun.com';
 // API calls go to /wp-json on this site's own domain, which vercel.json
 // forwards to WordPress. Same-origin means no CORS rules to keep in sync
@@ -272,7 +277,7 @@ const T = {
     aHow: 'How we work', aHowSub: 'From a maker in Korea to a shelf in Singapore.',
     how: [['01', 'Select', 'We visit every maker in person. Fewer than one in twenty are taken on.'], ['02', 'Verify', 'Batches are tested and documented before shipping. Services are reviewed in person.'], ['03', 'Comply', 'HSA, AVS and customs requirements are handled by us, category by category.'], ['04', 'Deliver', 'Shipped by sea to Singapore, then delivered across Southeast Asia.']],
     aCo: 'The company', aCoSub: 'Haemun Pte. Ltd.',
-    facts: [['Headquarters', 'Singapore, [ADDRESS]'], ['Sourcing office', 'Seoul, [ADDRESS]'], ['Founded', '[YEAR]'], ['Registration', 'UEN [NUMBER]'], ['Contact', '[EMAIL]']],
+    facts: [['Registered office', '51 Goldhill Plaza, #07-07, Singapore 308900'], ['Sourcing office', 'Seoul, South Korea'], ['Incorporated', '27 November 2026, Singapore'], ['Company type', 'Exempt private company limited by shares'], ['Registration', 'UEN 202654912M']], factContact: 'Contact',
     tradeH: 'For retailers, clinics and stockists.', tradeB: 'Trade accounts see wholesale tiers, minimum orders and compliance dossiers across every category.', tradeCta: 'Visit Haemun Trade',
     footer: 'Korea to Singapore, by sea.', fHouse: 'House', fHelp: 'Help', fShip: 'Shipping', fReturns: 'Returns', fContact: 'Contact',
     shipTo: (n) => `You are ${n} away from complimentary delivery.`, shipDone: 'Complimentary delivery unlocked.', pairs: 'Pairs well with', related: 'You may also like', addShort: 'Add +',
@@ -313,7 +318,7 @@ const T = {
     aHow: '일하는 방식', aHowSub: '한국의 메이커에서 싱가포르의 매대까지.',
     how: [['01', '선택', '모든 메이커를 직접 방문합니다. 스무 곳 중 한 곳 미만만 입점합니다.'], ['02', '검증', '배치를 검사하고 기록합니다. 서비스는 직접 확인합니다.'], ['03', '준수', 'HSA, AVS, 통관 요건을 카테고리별로 처리합니다.'], ['04', '배송', '바다로 싱가포르까지, 그리고 동남아시아 전역으로.']],
     aCo: '회사', aCoSub: 'Haemun Pte. Ltd.',
-    facts: [['본사', '싱가포르, [주소]'], ['소싱 사무소', '서울, [주소]'], ['설립', '[연도]'], ['등록번호', 'UEN [번호]'], ['문의', '[이메일]']],
+    facts: [['등록 사무소', '51 Goldhill Plaza, #07-07, Singapore 308900'], ['소싱 사무소', '대한민국 서울'], ['설립', '2026년 11월 27일, 싱가포르'], ['법인 형태', '비공개 주식회사 (Exempt Private Company)'], ['등록번호', 'UEN 202654912M']], factContact: '문의',
     tradeH: '리테일러, 클리닉, 입점사를 위해.', tradeB: '입점사 계정은 모든 카테고리의 도매 단가, 최소 주문량, 규정 준수 자료를 볼 수 있습니다.', tradeCta: '해문 트레이드 보기',
     footer: '한국에서 싱가포르로, 바다 건너.', fHouse: '하우스', fHelp: '도움말', fShip: '배송', fReturns: '반품', fContact: '문의',
     shipTo: (n) => `${n} 더 담으면 무료 배송입니다.`, shipDone: '무료 배송이 적용됩니다.', pairs: '함께 쓰기 좋은 제품', related: '이런 제품은 어떠세요', addShort: '담기 +',
@@ -376,7 +381,7 @@ Object.assign(T.en, {
   abWhyH: 'Why we exist', abHowH: 'How we work', abCarryH: 'What we carry',
   abJoinH: 'Work with us', abMakerH: 'Korean makers', abMakerB: 'Too small for an export house? That is who we look for. We handle import, compliance, logistics and selling, online and with retail partners.',
   abShopH: 'Retailers and clinics', abShopB: 'Trade accounts see wholesale tiers, minimum orders and compliance dossiers across every category.',
-  abBrandsCta: 'See the brands we carry', abTradeCta: 'Visit Haemun Trade', abWrite: 'Write to us at [EMAIL]',
+  abBrandsCta: 'See the brands we carry', abTradeCta: 'Visit Haemun Trade', abWrite: '',
   // Brands page
   brands: 'Brands', brKicker: 'The makers', brH: 'The brands we carry',
   brLede: 'Haemun is a gate for Korean makers too good to stay in Korea and too small for an export house. We introduce them here first, then work to put them on shelves across Singapore and Southeast Asia.',
@@ -472,7 +477,7 @@ Object.assign(T.ko, {
   abWhyH: '해문이 하는 일', abHowH: '일하는 방식', abCarryH: '취급 카테고리',
   abJoinH: '함께하기', abMakerH: '한국 메이커', abMakerB: '수출 회사와 일하기엔 규모가 작으신가요? 저희가 찾는 분들입니다. 수입, 규정 준수, 물류, 판매를 온라인과 리테일 파트너를 통해 맡습니다.',
   abShopH: '리테일러와 클리닉', abShopB: '트레이드 계정에서 모든 카테고리의 도매가, 최소 주문 수량, 규정 준수 자료를 볼 수 있습니다.',
-  abBrandsCta: '취급 브랜드 보기', abTradeCta: '해문 트레이드 보기', abWrite: '[EMAIL]로 연락 주세요',
+  abBrandsCta: '취급 브랜드 보기', abTradeCta: '해문 트레이드 보기', abWrite: '',
   brands: '브랜드', brKicker: '메이커', brH: '해문이 소개하는 브랜드',
   brLede: '해문은 한국에만 머물기엔 너무 좋고, 수출 회사와 일하기엔 규모가 작은 메이커를 위한 문입니다. 먼저 이곳에서 소개하고, 싱가포르와 동남아시아의 매장 진열대에 오르도록 돕습니다.',
   brPieces: (n) => `${n}개 제품`, brPiecesBy: (name) => `${name}의 제품`, brShop: (name) => `${name} 쇼핑하기`, brNoDesc: '소개가 곧 업데이트됩니다.',
@@ -525,3 +530,10 @@ Object.assign(T.ko, {
   },
 });
 
+// "Write to us" lines, shown only once CONTACT_EMAIL is set.
+(function () {
+  if (!CONTACT_EMAIL) return;
+  const a = `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
+  T.en.abWrite = `Write to us at ${a}`;
+  T.ko.abWrite = `${a}로 연락 주세요`;
+})();
