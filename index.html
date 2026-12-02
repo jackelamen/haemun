@@ -302,14 +302,24 @@ footer a:hover { color: #FFFFFF; }
       _subject: 'Haemun inquiry: ' + f.get('inquiry_type') + ' from ' + name,
       _replyto: email, _template: 'table', _captcha: 'false'
     };
-    fetch('https://formsubmit.co/ajax/' + TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) })
-      .then(function (r) { return r.json().then(function (d) { d._http = r.status; return d; }); })
+    // 1) Our WordPress endpoint (saves a copy and emails us), 2) FormSubmit, 3) the visitor's own email app.
+    function post(url) {
+      return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d._http = r.status; return d; }); });
+    }
+    post('/wp-json/haemun/v1/inquiry')
+      .catch(function (err) { return { err: String(err) }; })
       .then(function (d) {
-        if (String(d.success) === 'true') { form.reset(); setLang(lang); show(MSG[lang].ok, true); }
-        else { console.error('Haemun form: not sent', d); showFail(payload); }
+        if (d.ok === true) return true;
+        console.error('Haemun form: site endpoint did not accept it', d);
+        return post('https://formsubmit.co/ajax/' + TO)
+          .then(function (d2) { if (String(d2.success) === 'true') return true; console.error('Haemun form: FormSubmit did not accept it', d2); return false; })
+          .catch(function (err) { console.error('Haemun form: FormSubmit request failed', err); return false; });
       })
-      .catch(function (err) { console.error('Haemun form: request failed', err); showFail(payload); })
-      .then(function () { send.disabled = false; });
+      .then(function (sent) {
+        if (sent) { form.reset(); setLang(lang); show(MSG[lang].ok, true); } else showFail(payload);
+        send.disabled = false;
+      });
   });
 })();
 </script>
