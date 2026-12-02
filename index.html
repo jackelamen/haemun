@@ -3,27 +3,307 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Haemun · Korea, by sea</title>
-<meta name="description" content="Haemun brings a small number of Korean makers, ateliers and clinics to Singapore and Southeast Asia.">
+<title>Haemun · Opening Q2 2027</title>
+<meta name="description" content="Haemun brings Korean makers, ateliers and clinics to Singapore and Southeast Asia. Opening in Q2 2027.">
 <meta name="theme-color" content="#0B0B0C">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=3">
-<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png?v=3">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=3">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Haemun">
-<meta property="og:title" content="Haemun · Korea, by sea">
-<meta property="og:description" content="Haemun brings a small number of Korean makers, ateliers and clinics to Singapore and Southeast Asia.">
+<meta property="og:title" content="Haemun · Opening Q2 2027">
+<meta property="og:description" content="Korean makers, ateliers and clinics, brought to Singapore and Southeast Asia. Opening in Q2 2027.">
 <meta property="og:image" content="https://haemun-qgqz.vercel.app/assets/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=3">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>
+  // Old shop links (/#/shop, /#/journal/...) now live at /shop.
+  if (location.hash.indexOf('#/') === 0) location.replace('/shop' + location.hash);
+</script>
+<style>
+:root { --ink: #0B0B0C; --paper: #F4F2EE; --red: #C1272D; --muted: #8C8A85; --line: rgba(255,255,255,.16); }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--ink); color: #FFFFFF; font: 15px/1.6 'IBM Plex Sans KR', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.mono { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
+[data-ko] { display: none; }
+html[lang="ko"] [data-en] { display: none; }
+html[lang="ko"] [data-ko] { display: revert; }
+
+/* header */
+.top { position: absolute; inset: 0 0 auto; z-index: 3; display: flex; justify-content: space-between; align-items: center; padding: 28px 48px; }
+.top img { height: 44px; width: auto; display: block; }
+.lang { display: flex; gap: 10px; align-items: center; padding: 4px 14px; border-radius: 999px; background: rgba(11,11,12,.55); backdrop-filter: blur(6px); font-size: 13px; color: rgba(255,255,255,.6); }
+.lang button { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; padding: 6px 2px; }
+.lang button[aria-pressed="true"] { color: #FFFFFF; text-decoration: underline; text-underline-offset: 6px; }
+
+/* hero */
+.hero { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; overflow: hidden; }
+.hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; transform: scale(1.04); animation: settle 2.4s cubic-bezier(.2,.7,.2,1) forwards; }
+.hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,11,12,.92) 0%, rgba(11,11,12,.7) 38%, rgba(11,11,12,0) 72%); }
+.hero-copy { position: relative; z-index: 2; padding: 140px 48px 120px; max-width: 760px; }
+.kicker { display: inline-flex; align-items: center; gap: 12px; color: #E8C9A0; }
+.kicker::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 0 rgba(193,39,45,.6); animation: pulse 2.6s ease-out infinite; }
+h1 { margin: 22px 0 0; font-size: clamp(56px, 9vw, 128px); font-weight: 300; line-height: .95; letter-spacing: -0.05em; }
+h1 em { font-style: normal; color: #E8C9A0; }
+.lede { max-width: 520px; margin: 28px 0 0; font-size: 17px; line-height: 1.7; color: rgba(255,255,255,.78); }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 40px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 28px; border: 1px solid #FFFFFF; background: #FFFFFF; color: var(--ink); text-decoration: none; font: 500 13px 'IBM Plex Sans KR', sans-serif; letter-spacing: .04em; cursor: pointer; transition: background .3s, color .3s, border-color .3s; }
+.btn:hover { background: transparent; color: #FFFFFF; }
+.btn.ghost { background: transparent; color: #FFFFFF; border-color: rgba(255,255,255,.4); }
+.btn.ghost:hover { border-color: #FFFFFF; }
+.rise { opacity: 0; transform: translateY(14px); animation: rise .9s cubic-bezier(.2,.7,.2,1) forwards; }
+.d1 { animation-delay: .15s; } .d2 { animation-delay: .3s; } .d3 { animation-delay: .45s; } .d4 { animation-delay: .6s; }
+.scroll { position: absolute; z-index: 2; left: 48px; bottom: 32px; color: var(--muted); }
+
+/* categories band */
+.band { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow: hidden; }
+.band-in { display: flex; gap: 56px; padding: 22px 48px; white-space: nowrap; color: rgba(255,255,255,.7); font-size: 14px; }
+.band-in span { display: inline-flex; align-items: center; gap: 10px; }
+.band-in i { width: 7px; height: 7px; display: inline-block; }
+
+/* promise */
+.promise { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 48px; padding: 120px 48px; max-width: 1400px; margin: 0 auto; }
+.promise div { padding-top: 22px; border-top: 1px solid var(--line); }
+.promise .mono { color: var(--red); }
+.promise h3 { margin: 14px 0 0; font-size: 24px; font-weight: 400; letter-spacing: -0.02em; }
+.promise p { margin: 10px 0 0; color: rgba(255,255,255,.66); font-size: 14px; line-height: 1.75; }
+
+/* form */
+.write { background: var(--paper); color: var(--ink); }
+.write-in { display: grid; grid-template-columns: 5fr 7fr; gap: 72px; max-width: 1400px; margin: 0 auto; padding: 120px 48px; }
+.write h2 { margin: 16px 0 0; font-size: clamp(40px, 5vw, 64px); font-weight: 300; line-height: 1.02; letter-spacing: -0.045em; }
+.write .intro p { margin: 22px 0 0; max-width: 420px; color: #4A4A48; line-height: 1.75; }
+.who { margin: 32px 0 0; padding: 0; list-style: none; border-top: 1px solid #D9D6D0; }
+.who li { padding: 14px 0; border-bottom: 1px solid #D9D6D0; font-size: 14px; display: grid; grid-template-columns: 140px 1fr; gap: 16px; }
+.who b { font-weight: 500; }
+.who span { color: #5E5E5B; }
+form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; align-content: start; }
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field.full { grid-column: 1 / -1; }
+label { font-size: 12px; font-weight: 500; color: #4A4A48; }
+label small { font-weight: 400; color: var(--muted); }
+input, select, textarea { width: 100%; border: 0; border-bottom: 1px solid #0B0B0C; background: transparent; padding: 10px 0 12px; font: 16px 'IBM Plex Sans KR', sans-serif; color: var(--ink); border-radius: 0; appearance: none; -webkit-appearance: none; }
+select { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%230B0B0C'/%3E%3C/svg%3E") no-repeat right 2px center; cursor: pointer; }
+textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+input:focus, select:focus, textarea:focus { outline: none; border-bottom-color: var(--red); }
+input::placeholder, textarea::placeholder { color: #ABA9A3; }
+.hp { position: absolute; left: -9999px; }
+.send { grid-column: 1 / -1; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; margin-top: 12px; }
+.send .btn { background: var(--ink); color: #FFFFFF; border-color: var(--ink); min-width: 200px; }
+.send .btn:hover { background: var(--red); border-color: var(--red); color: #FFFFFF; }
+.send .btn[disabled] { opacity: .5; cursor: wait; }
+.note { font-size: 12px; color: var(--muted); max-width: 340px; line-height: 1.6; }
+.status { grid-column: 1 / -1; display: none; padding: 18px 20px; border-left: 2px solid var(--red); background: #FFFFFF; font-size: 14px; line-height: 1.6; }
+.status.show { display: block; }
+.status.ok { border-left-color: #2E6B5E; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+
+/* footer */
+footer { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; padding: 56px 48px; color: var(--muted); font-size: 12px; line-height: 1.9; }
+footer img { height: 40px; width: auto; display: block; margin-bottom: 14px; }
+footer a { text-decoration: none; }
+footer a:hover { color: #FFFFFF; }
+
+@keyframes rise { to { opacity: 1; transform: none; } }
+@keyframes settle { to { transform: scale(1); } }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(193,39,45,.55); } 70% { box-shadow: 0 0 0 12px rgba(193,39,45,0); } 100% { box-shadow: 0 0 0 0 rgba(193,39,45,0); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .rise { opacity: 1; transform: none; } .hero-img { transform: none; } html { scroll-behavior: auto; } }
+
+@media (max-width: 860px) {
+  .top { padding: 20px; }
+  .top img { height: 34px; }
+  .hero { min-height: auto; flex-direction: column; align-items: stretch; }
+  .hero-img { position: relative; height: 56vh; object-position: 72% 50%; }
+  .hero::after { background: linear-gradient(180deg, rgba(11,11,12,.55) 0%, rgba(11,11,12,0) 22%, rgba(11,11,12,0) 30%, rgba(11,11,12,1) 56vh); }
+  .hero-copy { margin-top: -96px; padding: 0 20px 64px; }
+  .lede { font-size: 15px; }
+  .cta .btn { flex: 1; }
+  .scroll { display: none; }
+  .band-in { padding: 18px 20px; gap: 32px; overflow-x: auto; scrollbar-width: none; }
+  .promise { grid-template-columns: 1fr; gap: 32px; padding: 72px 20px; }
+  .write-in { grid-template-columns: 1fr; gap: 48px; padding: 72px 20px; }
+  .who li { grid-template-columns: 1fr; gap: 2px; }
+  form { grid-template-columns: 1fr; }
+  .send .btn { width: 100%; }
+  footer { padding: 40px 20px; }
+  footer > div:last-child { text-align: left !important; }
+}
+</style>
 </head>
 <body>
-<div id="app"></div>
-<script src="data.js"></script>
-<script src="trade.js"></script>
-<script src="app.js"></script>
+
+<header class="top">
+  <img src="assets/logo/haemun-logo-horizontal-white.svg" alt="Haemun" width="115" height="44">
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button><span>/</span><button type="button" data-lang="ko" aria-pressed="false">한</button>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <img class="hero-img" src="assets/volumes/vol-01-hero-wide.jpg" alt="" fetchpriority="high">
+  <div class="hero-copy">
+    <div class="mono kicker rise"><span data-en>Opening Q2 2027</span><span data-ko>2027년 2분기 오픈</span></div>
+    <h1 class="rise d1"><span data-en>Korea,<br><em>by sea.</em></span><span data-ko>한국,<br><em>바다 건너.</em></span></h1>
+    <p class="lede rise d2">
+      <span data-en>Haemun is a Singapore platform for Korean makers, ateliers and clinics. We visit each one, handle import and compliance ourselves, and bring their work to Southeast Asia. Our doors open in Q2 2027.</span>
+      <span data-ko>해문은 한국의 메이커, 아틀리에, 클리닉을 위한 싱가포르 플랫폼입니다. 직접 방문해 고르고, 수입과 규정 준수를 직접 처리해 동남아시아로 전합니다. 2027년 2분기에 문을 엽니다.</span>
+    </p>
+    <div class="cta rise d3">
+      <a class="btn" href="#write"><span data-en>Get early access</span><span data-ko>오픈 소식 받기</span></a>
+      <a class="btn ghost" href="#write"><span data-en>Partner with us</span><span data-ko>입점 문의</span></a>
+    </div>
+  </div>
+  <div class="mono scroll rise d4"><span data-en>海門 · Sea gate</span><span data-ko>海門 · 바다의 문</span></div>
+</section>
+
+<div class="band" aria-label="Categories">
+  <div class="band-in">
+    <span><i style="background:#C1272D"></i><b data-en>Beauty &amp; Body Care</b><b data-ko>뷰티 &amp; 바디케어</b></span>
+    <span><i style="background:#FFFFFF"></i><b data-en>Fashion</b><b data-ko>패션</b></span>
+    <span><i style="background:#5B7BD5"></i><b data-en>Health &amp; Wellness</b><b data-ko>헬스 &amp; 웰니스</b></span>
+    <span><i style="background:#C89A4E"></i><b data-en>Premium Pet Care</b><b data-ko>프리미엄 펫케어</b></span>
+    <span><i style="background:#4F9A86"></i><b data-en>Medical Travel</b><b data-ko>메디컬 트래블</b></span>
+  </div>
+</div>
+
+<section class="promise">
+  <div>
+    <span class="mono">01</span>
+    <h3><span data-en>Chosen in person</span><span data-ko>직접 방문해 선택</span></h3>
+    <p><span data-en>We visit every maker in Korea and test what they make. Only a few are taken on each season.</span><span data-ko>한국의 모든 메이커를 직접 방문하고 제품을 검증합니다. 매 시즌 소수만 입점합니다.</span></p>
+  </div>
+  <div>
+    <span class="mono">02</span>
+    <h3><span data-en>Cleared for Singapore</span><span data-ko>싱가포르 규정 준수</span></h3>
+    <p><span data-en>HSA, AVS and customs requirements are handled by us, category by category, before anything is listed.</span><span data-ko>HSA, AVS, 통관 요건을 카테고리별로 직접 처리한 뒤에만 등록합니다.</span></p>
+  </div>
+  <div>
+    <span class="mono">03</span>
+    <h3><span data-en>A new volume each season</span><span data-ko>시즌마다 새로운 호</span></h3>
+    <p><span data-en>We open with Volume 01, a short edit across five categories, and add a new volume every season.</span><span data-ko>다섯 카테고리를 엮은 제1호로 시작해, 시즌마다 새로운 호를 더합니다.</span></p>
+  </div>
+</section>
+
+<section class="write" id="write">
+  <div class="write-in">
+    <div class="intro">
+      <div class="mono" style="color:var(--red)"><span data-en>Write to us</span><span data-ko>문의하기</span></div>
+      <h2><span data-en>Be there when the gate opens.</span><span data-ko>문이 열리는 날, 함께하세요.</span></h2>
+      <p><span data-en>Leave your details for early access, or tell us about your brand, store or story. Every message is read by our team in Singapore.</span><span data-ko>오픈 소식을 먼저 받거나, 브랜드, 매장, 취재에 대해 알려 주세요. 모든 메시지는 싱가포르 팀이 직접 읽습니다.</span></p>
+      <ul class="who">
+        <li><b data-en>Shoppers</b><b data-ko>고객</b><span><span data-en>Early access and the Volume 01 preview.</span><span data-ko>얼리 액세스와 제1호 미리보기.</span></span></li>
+        <li><b data-en>Korean brands</b><b data-ko>한국 브랜드</b><span><span data-en>Join a future volume.</span><span data-ko>다음 호에 함께하세요.</span></span></li>
+        <li><b data-en>Retailers &amp; clinics</b><b data-ko>리테일러 &amp; 클리닉</b><span><span data-en>Wholesale and trade accounts.</span><span data-ko>도매 및 입점사 계정.</span></span></li>
+        <li><b data-en>Press</b><b data-ko>언론</b><span><span data-en>Interviews and launch materials.</span><span data-ko>인터뷰와 런칭 자료.</span></span></li>
+      </ul>
+    </div>
+
+    <form id="inquiry" novalidate>
+      <div class="field">
+        <label for="f-name"><span data-en>Name</span><span data-ko>이름</span></label>
+        <input id="f-name" name="name" autocomplete="name" required>
+      </div>
+      <div class="field">
+        <label for="f-email"><span data-en>Email</span><span data-ko>이메일</span></label>
+        <input id="f-email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="f-type"><span data-en>I am</span><span data-ko>문의 유형</span></label>
+        <select id="f-type" name="inquiry_type">
+          <option value="Shopper (early access)" data-en-label="A shopper wanting early access" data-ko-label="오픈 소식을 받고 싶은 고객">A shopper wanting early access</option>
+          <option value="Korean brand" data-en-label="A Korean brand or maker" data-ko-label="한국 브랜드 또는 메이커">A Korean brand or maker</option>
+          <option value="Retailer or clinic" data-en-label="A retailer, clinic or stockist" data-ko-label="리테일러, 클리닉, 입점사">A retailer, clinic or stockist</option>
+          <option value="Press" data-en-label="Press or media" data-ko-label="언론 또는 미디어">Press or media</option>
+          <option value="Other" data-en-label="Something else" data-ko-label="기타">Something else</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-company"><span data-en>Company</span><span data-ko>회사</span> <small><span data-en>(optional)</span><span data-ko>(선택)</span></small></label>
+        <input id="f-company" name="company" autocomplete="organization">
+      </div>
+      <div class="field full">
+        <label for="f-message"><span data-en>Message</span><span data-ko>메시지</span> <small><span data-en>(optional)</span><span data-ko>(선택)</span></small></label>
+        <textarea id="f-message" name="message" rows="5"></textarea>
+      </div>
+      <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <div class="send">
+        <button class="btn" type="submit" id="send"><span data-en>Send</span><span data-ko>보내기</span> →</button>
+        <p class="note"><span data-en>Sent to hello@haemun.com. We use your details only to reply to you.</span><span data-ko>hello@haemun.com으로 전송됩니다. 입력하신 정보는 답변에만 사용합니다.</span></p>
+      </div>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div>
+    <img src="assets/logo/haemun-logo-horizontal-white.svg" alt="Haemun" width="105" height="40" loading="lazy">
+    Haemun Pte. Ltd. · UEN 202654912M<br>
+    51 Goldhill Plaza, #07-07, Singapore 308900
+  </div>
+  <div style="text-align:right">
+    <a href="mailto:hello@haemun.com">hello@haemun.com</a><br>
+    © 2026 Haemun Pte. Ltd.
+  </div>
+</footer>
+
+<script>
+(function () {
+  var TO = 'hello@haemun.com';
+  var MSG = {
+    en: { sending: 'Sending…', ok: 'Thank you. Your message is on its way, and we will reply from hello@haemun.com.', need: 'Please add your name and a valid email address.', fail: 'Something went wrong sending your message. Please email us directly at hello@haemun.com.' },
+    ko: { sending: '보내는 중…', ok: '감사합니다. 메시지가 전송되었으며 hello@haemun.com에서 답변드리겠습니다.', need: '이름과 올바른 이메일 주소를 입력해 주세요.', fail: '전송 중 문제가 생겼습니다. hello@haemun.com으로 직접 메일을 보내 주세요.' }
+  };
+  var lang = 'en';
+  try { lang = localStorage.getItem('hm-cs-lang') || (navigator.language || '').slice(0, 2) === 'ko' && 'ko' || 'en'; } catch (e) {}
+
+  function setLang(l) {
+    lang = l === 'ko' ? 'ko' : 'en';
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
+    document.querySelectorAll('option[data-en-label]').forEach(function (o) { o.textContent = o.getAttribute('data-' + lang + '-label'); });
+    try { localStorage.setItem('hm-cs-lang', lang); } catch (e) {}
+  }
+  document.querySelectorAll('[data-lang]').forEach(function (b) { b.addEventListener('click', function () { setLang(b.dataset.lang); }); });
+  setLang(lang);
+
+  // Partner button preselects "Korean brand".
+  document.querySelector('.btn.ghost').addEventListener('click', function () { document.getElementById('f-type').value = 'Korean brand'; });
+
+  var form = document.getElementById('inquiry'), status = document.getElementById('status'), send = document.getElementById('send');
+  function show(text, ok) { status.textContent = text; status.className = 'status show' + (ok ? ' ok' : ''); }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = new FormData(form);
+    if (f.get('_honey')) return;
+    var name = String(f.get('name') || '').trim(), email = String(f.get('email') || '').trim();
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { show(MSG[lang].need); return; }
+    send.disabled = true; show(MSG[lang].sending, true);
+    var payload = {
+      name: name, email: email,
+      inquiry_type: f.get('inquiry_type'),
+      company: String(f.get('company') || '').trim() || '-',
+      message: String(f.get('message') || '').trim() || '-',
+      language: lang === 'ko' ? 'Korean' : 'English',
+      _subject: 'Haemun inquiry: ' + f.get('inquiry_type') + ' from ' + name,
+      _replyto: email, _template: 'table', _captcha: 'false'
+    };
+    fetch('https://formsubmit.co/ajax/' + TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (String(d.success) === 'true') { form.reset(); setLang(lang); show(MSG[lang].ok, true); }
+        else throw new Error(d.message || 'not sent');
+      })
+      .catch(function () { show(MSG[lang].fail); })
+      .then(function () { send.disabled = false; });
+  });
+})();
+</script>
 </body>
 </html>

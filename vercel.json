@@ -1,5 +1,9 @@
 {
+  "cleanUrls": true,
   "rewrites": [
-    { "source": "/wp-json/:path*", "destination": "https://checkout.haemun.com/wp-json/:path*" }
+    {
+      "source": "/wp-json/:path*",
+      "destination": "https://checkout.haemun.com/wp-json/:path*"
+    }
   ]
 }
