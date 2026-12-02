@@ -256,8 +256,8 @@ footer a:hover { color: #FFFFFF; }
 (function () {
   var TO = 'info@haemun.com';
   var MSG = {
-    en: { sending: 'Sending…', ok: 'Thank you. Your message is on its way, and we will reply from info@haemun.com.', need: 'Please add your name and a valid email address.', fail: 'Something went wrong sending your message. Please email us directly at info@haemun.com.' },
-    ko: { sending: '보내는 중…', ok: '감사합니다. 메시지가 전송되었으며 info@haemun.com에서 답변드리겠습니다.', need: '이름과 올바른 이메일 주소를 입력해 주세요.', fail: '전송 중 문제가 생겼습니다. info@haemun.com으로 직접 메일을 보내 주세요.' }
+    en: { sending: 'Sending…', ok: 'Thank you. Your message is on its way, and we will reply from info@haemun.com.', need: 'Please add your name and a valid email address.', fail: 'We could not send that just now, but nothing is lost.', mailBtn: 'Email it to us instead →' },
+    ko: { sending: '보내는 중…', ok: '감사합니다. 메시지가 전송되었으며 info@haemun.com에서 답변드리겠습니다.', need: '이름과 올바른 이메일 주소를 입력해 주세요.', fail: '지금은 전송할 수 없었지만 내용은 그대로 있습니다.', mailBtn: '이메일로 보내기 →' }
   };
   var lang = 'en';
   try { lang = localStorage.getItem('hm-cs-lang') || (navigator.language || '').slice(0, 2) === 'ko' && 'ko' || 'en'; } catch (e) {}
@@ -277,6 +277,14 @@ footer a:hover { color: #FFFFFF; }
 
   var form = document.getElementById('inquiry'), status = document.getElementById('status'), send = document.getElementById('send');
   function show(text, ok) { status.textContent = text; status.className = 'status show' + (ok ? ' ok' : ''); }
+  // When sending fails, keep the visitor's words and hand them a ready-made email.
+  function showFail(payload) {
+    var body = ['Name: ' + payload.name, 'Email: ' + payload.email, 'I am: ' + payload.inquiry_type, 'Company: ' + payload.company, '', payload.message === '-' ? '' : payload.message].join('\n').slice(0, 1500);
+    var a = document.createElement('a');
+    a.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(payload._subject) + '&body=' + encodeURIComponent(body);
+    a.textContent = MSG[lang].mailBtn; a.style.cssText = 'display:inline-block;margin-top:10px;font-weight:500;color:#0B0B0C';
+    status.textContent = MSG[lang].fail + ' '; status.appendChild(a); status.className = 'status show';
+  }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -295,12 +303,12 @@ footer a:hover { color: #FFFFFF; }
       _replyto: email, _template: 'table', _captcha: 'false'
     };
     fetch('https://formsubmit.co/ajax/' + TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) })
-      .then(function (r) { return r.json(); })
+      .then(function (r) { return r.json().then(function (d) { d._http = r.status; return d; }); })
       .then(function (d) {
         if (String(d.success) === 'true') { form.reset(); setLang(lang); show(MSG[lang].ok, true); }
-        else throw new Error(d.message || 'not sent');
+        else { console.error('Haemun form: not sent', d); showFail(payload); }
       })
-      .catch(function () { show(MSG[lang].fail); })
+      .catch(function (err) { console.error('Haemun form: request failed', err); showFail(payload); })
       .then(function () { send.disabled = false; });
   });
 })();
