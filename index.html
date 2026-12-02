@@ -233,7 +233,7 @@ footer a:hover { color: #FFFFFF; }
       <div class="status" id="status" role="status" aria-live="polite"></div>
       <div class="send">
         <button class="btn" type="submit" id="send"><span data-en>Send</span><span data-ko>보내기</span> →</button>
-        <p class="note"><span data-en>Sent to hello@haemun.com. We use your details only to reply to you.</span><span data-ko>hello@haemun.com으로 전송됩니다. 입력하신 정보는 답변에만 사용합니다.</span></p>
+        <p class="note"><span data-en>Sent to info@haemun.com. We use your details only to reply to you.</span><span data-ko>info@haemun.com으로 전송됩니다. 입력하신 정보는 답변에만 사용합니다.</span></p>
       </div>
     </form>
   </div>
@@ -247,17 +247,17 @@ footer a:hover { color: #FFFFFF; }
     51 Goldhill Plaza, #07-07, Singapore 308900
   </div>
   <div style="text-align:right">
-    <a href="mailto:hello@haemun.com">hello@haemun.com</a><br>
+    <a href="mailto:info@haemun.com">info@haemun.com</a><br>
     © 2026 Haemun Pte. Ltd.
   </div>
 </footer>
 
 <script>
 (function () {
-  var TO = 'hello@haemun.com';
+  var TO = 'info@haemun.com';
   var MSG = {
-    en: { sending: 'Sending…', ok: 'Thank you. Your message is on its way, and we will reply from hello@haemun.com.', need: 'Please add your name and a valid email address.', fail: 'Something went wrong sending your message. Please email us directly at hello@haemun.com.' },
-    ko: { sending: '보내는 중…', ok: '감사합니다. 메시지가 전송되었으며 hello@haemun.com에서 답변드리겠습니다.', need: '이름과 올바른 이메일 주소를 입력해 주세요.', fail: '전송 중 문제가 생겼습니다. hello@haemun.com으로 직접 메일을 보내 주세요.' }
+    en: { sending: 'Sending…', ok: 'Thank you. Your message is on its way, and we will reply from info@haemun.com.', need: 'Please add your name and a valid email address.', fail: 'Something went wrong sending your message. Please email us directly at info@haemun.com.' },
+    ko: { sending: '보내는 중…', ok: '감사합니다. 메시지가 전송되었으며 info@haemun.com에서 답변드리겠습니다.', need: '이름과 올바른 이메일 주소를 입력해 주세요.', fail: '전송 중 문제가 생겼습니다. info@haemun.com으로 직접 메일을 보내 주세요.' }
   };
   var lang = 'en';
   try { lang = localStorage.getItem('hm-cs-lang') || (navigator.language || '').slice(0, 2) === 'ko' && 'ko' || 'en'; } catch (e) {}
