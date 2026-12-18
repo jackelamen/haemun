@@ -373,7 +373,7 @@ Object.assign(T.en, {
   edNext: 'Next story', edShare: 'Copy link', edCopied: 'Link copied',
   // Countdown band (home)
   cdKicker: 'Next volume', cdDays: (n) => (n === 1 ? 'day' : 'days'), cdUntil: (vol, season, date) => `until Volume ${vol}${season ? ' · ' + season : ''} opens on ${date}`,
-  cdFrom: (vol, date) => `Volume ${vol} opened ${date}`, cdPrep: 'Being chosen in Korea now', soon: 'Soon', soldOut: 'Sold out', soldOutNote: 'Back when the maker makes more', cartSoldOut: 'Sold out since you added it. It will not be charged.', remove: 'Remove', enqName: 'Your name', enqEmail: 'Email', enqMsg: 'When would you like to go, and what would you like looked at?', enqSend: 'Send enquiry', enqSending: 'Sending…', enqOk: 'Thank you. We will reply from info@haemun.com within two working days.', enqFail: 'That did not send, but nothing is lost.', enqMail: 'Email it to us instead →', enqNote: 'No payment now. Treatment is booked only after a consultation with the provider.', cdTo: (vol, date) => `Volume ${vol} arrives ${date}`,
+  cdFrom: (vol, date) => `Volume ${vol} opened ${date}`, cdPrep: 'Being chosen in Korea now', soon: 'Soon', soldOut: 'Sold out', soldOutNote: 'Back when the maker makes more', cartSoldOut: 'Sold out since you added it. It will not be charged.', remove: 'Remove', menu: 'Menu', enqName: 'Your name', enqEmail: 'Email', enqMsg: 'When would you like to go, and what would you like looked at?', enqSend: 'Send enquiry', enqSending: 'Sending…', enqOk: 'Thank you. We will reply from info@haemun.com within two working days.', enqFail: 'That did not send, but nothing is lost.', enqMail: 'Email it to us instead →', enqNote: 'No payment now. Treatment is booked only after a consultation with the provider.', cdTo: (vol, date) => `Volume ${vol} arrives ${date}`,
   cdToday: (d, n) => `Today · day ${d} of ${n}`, cdSee: 'See what’s in this volume',
   // How the drops work (volume page)
   dwKicker: 'Drops, explained',
@@ -471,7 +471,7 @@ Object.assign(T.ko, {
   edCover: '커버 스토리', edContents: '이번 호의 이야기', edStories: (n) => `이야기 ${n}편`, edBy: '글',
   edNext: '다음 이야기', edShare: '링크 복사', edCopied: '링크가 복사되었습니다',
   cdKicker: '다음 호', cdDays: () => '일', cdUntil: (vol, season, date) => `제${Number(vol)}호${season ? ' · ' + season : ''} 공개까지 (${date})`,
-  cdFrom: (vol, date) => `제${Number(vol)}호 ${date} 공개`, cdPrep: '지금 한국에서 고르는 중', soon: '곧', soldOut: '품절', soldOutNote: '메이커가 다시 만들면 돌아옵니다', cartSoldOut: '담은 뒤 품절되었습니다. 결제되지 않습니다.', remove: '삭제', enqName: '이름', enqEmail: '이메일', enqMsg: '언제 가실 예정이고 어떤 상담을 원하시는지 알려 주세요.', enqSend: '문의 보내기', enqSending: '보내는 중…', enqOk: '감사합니다. 영업일 기준 2일 안에 info@haemun.com에서 답변드리겠습니다.', enqFail: '전송하지 못했지만 내용은 그대로 있습니다.', enqMail: '이메일로 보내기 →', enqNote: '지금 결제하지 않습니다. 시술은 병원 상담 후에만 예약됩니다.', cdTo: (vol, date) => `제${Number(vol)}호 ${date} 도착`,
+  cdFrom: (vol, date) => `제${Number(vol)}호 ${date} 공개`, cdPrep: '지금 한국에서 고르는 중', soon: '곧', soldOut: '품절', soldOutNote: '메이커가 다시 만들면 돌아옵니다', cartSoldOut: '담은 뒤 품절되었습니다. 결제되지 않습니다.', remove: '삭제', menu: '메뉴', enqName: '이름', enqEmail: '이메일', enqMsg: '언제 가실 예정이고 어떤 상담을 원하시는지 알려 주세요.', enqSend: '문의 보내기', enqSending: '보내는 중…', enqOk: '감사합니다. 영업일 기준 2일 안에 info@haemun.com에서 답변드리겠습니다.', enqFail: '전송하지 못했지만 내용은 그대로 있습니다.', enqMail: '이메일로 보내기 →', enqNote: '지금 결제하지 않습니다. 시술은 병원 상담 후에만 예약됩니다.', cdTo: (vol, date) => `제${Number(vol)}호 ${date} 도착`,
   cdToday: (d, n) => `오늘 · ${n}일 중 ${d}일째`, cdSee: '이번 호 보기',
   dwKicker: '드롭 안내',
   dwLead: '호는 카탈로그가 아닙니다. 한국에서 직접 고른 여섯 가지 제품을 한 번에 선보이는 짧은 시즌 에디트이며, 요청한다고 다시 채워지지 않는 소량 생산입니다.',

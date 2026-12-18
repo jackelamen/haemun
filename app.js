@@ -84,7 +84,7 @@ function addToCart(id, n) {
 }
 function go(patch) {
   productPushed = false;
-  setState({ activeId: null, cartOpen: false, searchOpen: false, ...patch });
+  setState({ activeId: null, cartOpen: false, searchOpen: false, menuOpen: false, ...patch });
   const h = toHash();
   if (location.hash !== h) history.pushState(null, '', h);
   window.scrollTo(0, 0);
@@ -106,7 +106,8 @@ document.addEventListener('keydown', (e) => {
   if (e.key === '/' && !state.searchOpen && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); openSearch(); return; }
   if (e.key === 'Enter' && state.searchOpen) { const first = document.querySelector('#search-results [data-action="openProduct"]'); if (first) first.click(); return; }
   if (e.key !== 'Escape') return;
-  if (state.searchOpen) setState({ searchOpen: false });
+  if (state.menuOpen) setState({ menuOpen: false });
+  else if (state.searchOpen) setState({ searchOpen: false });
   else if (state.activeId) closeProduct();
   else if (state.cartOpen) setState({ cartOpen: false });
   else if (state.filterOpen) setState({ filterOpen: false, fDraft: null });
@@ -193,18 +194,21 @@ function cardHtml(p, t, h, opts = {}) {
       ${v.tiers.map((tr) => `<div class="tier-row"><span class="muted">${tr.range}</span><span>${tr.price}</span></div>`).join('')}
       <button class="link-btn cap" data-action="openProduct" data-id="${p.id}">${t.dossier} ↓</button>
     </div>` : '';
+  const svc = !!p.service;
+  const add = v.soldOut ? '' : `<button class="p-add" data-action="quick" data-id="${p.id}" aria-label="${esc((svc ? t.enquire : state.b2b ? t.inquire : t.add.replace(/\s*\+$/, '')) + ': ' + p.name)}"><span class="p-add-ico" aria-hidden="true">${svc || state.b2b ? '→' : '+'}</span><span class="p-add-label">${svc ? t.enquire : state.b2b ? t.inquire : t.add.replace(/\s*\+$/, '')}</span></button>`;
   return `<article class="p-card">
+    <div class="p-media">
     <button class="p-img" style="aspect-ratio:${h >= 560 ? '4 / 5' : '3 / 4'};background:${p.bg}" aria-label="${esc(p.name)}" data-action="openProduct" data-id="${p.id}">
       ${mediaHtml(p)}
       ${num}
       ${v.soldOut ? `<span class="cap ov-tr ov-sold">${t.soldOut}</span>` : `<span class="cap ov-tr">${v.tag}</span>`}
-      <span class="p-alt">${esc(p.teaser)}</span>
     </button>
+    ${add}
+    </div>
     <div class="p-info">
       <span class="p-name">${esc(p.name)}</span><span class="p-price">${v.priceLabel}</span>
       <span class="muted">${esc(p.ko)}</span><span class="muted small right">${v.priceNote}</span>
       <span class="p-meta">${dotHtml(v.dotColor)}${v.catLabel}${p.origin ? ' · ' + esc(p.origin) : ''}</span>
-      <button class="link-btn small" data-action="quick" data-id="${p.id}"${v.soldOut ? ' disabled' : ''}>${v.quickLabel}</button>
     </div>
     ${b2bBlock}
   </article>`;
@@ -232,7 +236,8 @@ function header(t) {
       <img class="logo-mark logo-seal" src="assets/logo/haemun-badge.svg" alt="" width="40" height="40"><img class="logo-word on-light" src="assets/logo/haemun-wordmark.svg" alt="Haemun" width="92" height="16"><img class="logo-word on-dark" src="assets/logo/haemun-wordmark-white.svg" alt="" width="92" height="16">
     </button>
     <div class="htools">
-      <button class="tlink" data-action="nav" data-view="trade" style="${navStyle('trade')}">${t.trade}</button>
+      <button class="tlink menu-btn" data-action="openMenu" aria-haspopup="dialog" aria-label="${t.menu}"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.4"/></svg></button>
+      <button class="tlink trade-link" data-action="nav" data-view="trade" style="${navStyle('trade')}">${t.trade}</button>
       <span class="lang"><button class="tlink" data-action="setLang" data-lang="en" style="${navStyle(state.lang === 'en' ? '__lang' : '')}">EN</button><span class="sep">/</span><button class="tlink" data-action="setLang" data-lang="ko" style="${navStyle(state.lang === 'ko' ? '__lang' : '')}">한</button></span>
       <button class="tlink" data-action="openSearch" aria-label="${t.search}"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="1.4"/></svg><span class="s-label">${t.search}</span></button>
       <button class="tlink bagbtn" data-action="openCart">${t.bag} <span class="bagcount${state.bump ? ' bump' : ''}">${cartCount()}</span></button>
@@ -240,9 +245,29 @@ function header(t) {
   </header>
   ${state.b2b ? `<div class="tradebar"><span>${t.tradeNote}</span><span class="muted2">FOB INCHEON · DDP SINGAPORE</span></div>` : ''}`;
 }
+// Phone menu: the full navigation as one sheet.
+function menuHtml(t) {
+  const item = (action, attrs, label, extra = '') => `<button class="mn-item" data-action="${action}" ${attrs}><span>${label}</span>${extra}</button>`;
+  return `<div class="menu-sheet" role="dialog" aria-modal="true" aria-label="${t.menu}">
+    <div class="mn-head"><span class="cap">${t.menu}</span><button class="tlink" data-action="closeMenu">${t.close} ✕</button></div>
+    <nav class="mn-list">
+      ${item('nav', 'data-view="drop"', t.volume, `<span class="stamp stamp-sm">${volIsOpen() ? t.now : t.soon}</span>`)}
+      ${item('goCat', 'data-cat="all"', t.shopAll)}
+      <div class="mn-cats">${CATS.map((c) => `<button class="mn-cat" data-action="goCat" data-cat="${c}">${dotHtml(CAT_COLOR[c])}${t.cats[c]}</button>`).join('')}</div>
+      ${item('nav', 'data-view="brands"', t.brands)}
+      ${item('nav', 'data-view="journal"', t.journal)}
+      ${item('nav', 'data-view="about"', t.about)}
+      ${item('nav', 'data-view="trade"', t.trade)}
+    </nav>
+    <div class="mn-foot">
+      <span class="lang"><button class="tlink" data-action="setLang" data-lang="en" style="${navStyle(state.lang === 'en' ? '__lang' : '')}">English</button><span class="sep">/</span><button class="tlink" data-action="setLang" data-lang="ko" style="${navStyle(state.lang === 'ko' ? '__lang' : '')}">한국어</button></span>
+      ${CONTACT_EMAIL ? `<a class="muted" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>` : ''}
+    </div>
+  </div>`;
+}
 function navStyle(view) {
   const active = view === state.view || (view === 'brands' && state.view === 'brand') || (view === 'trade' && state.view === 'tradeorders') || view === '__b2b' && state.b2b || view === '__lang';
-  return active ? 'color:#0B0B0C;text-decoration:underline;text-underline-offset:8px' : 'color:#7A7A78';
+  return active ? 'color:#0B0B0C;text-decoration:underline;text-underline-offset:8px' : 'color:#6B6B68';
 }
 function cartCount() { return Object.keys(state.cart).filter(findProduct).reduce((a, id) => a + state.cart[id], 0); }
 // Same-category products first, then the rest; never items already excluded.
@@ -663,22 +688,20 @@ function mallHtml(t) {
     <h1 class="shop-title">${mallTitle}</h1>
     <p class="shop-intro">${intro}</p>
   </section>
-  ${state.cat === 'all' ? featuredRowHtml(t) : ''}
-  <nav class="shop-tabs" aria-label="${t.category}"><div class="shop-tabs-in">${tabs}</div></nav>
-  <section class="shop-main">
-    <div class="shop-bar">
-      <div class="shop-left">
+  <div class="shop-toolbar">
+    <nav class="shop-tabs-in" aria-label="${t.category}">${tabs}</nav>
+    <div class="shop-tools">
         <button class="filter-btn" data-action="openFilter" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M6 10h8M8.5 14h3" stroke="currentColor" stroke-width="1.4" fill="none"/></svg><span>${t.filter}</span><span class="filter-n" id="shop-count">${t.results(list.length)}</span></button>
-        <span class="shop-chips">${activeChips(t)}</span>
-      </div>
-      <div class="shop-tools">
         <label class="shop-search"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only">${t.searchShop}</span><input id="shop-q" type="search" autocomplete="off" placeholder="${t.searchShop}" value="${esc(state.shopQ)}"></label>
         ${sortSel}
-      </div>
     </div>
+  </div>
+  <section class="shop-main">
+    ${activeChips(t) ? `<div class="shop-chips">${activeChips(t)}</div>` : ''}
     ${offline}${medNote}
     <div class="shop-grid" id="shop-results">${shopGridHtml(t, list)}</div>
   </section>
+  ${state.cat === 'all' ? featuredRowHtml(t) : ''}
   ${state.filterOpen ? filterHtml(t) : ''}`;
 }
 
@@ -967,7 +990,7 @@ function pdpHtml(t) {
   const has = (re) => comp.some(([k, val]) => re.test(k + ' ' + val));
   const badge = raw.cat === 'medical' ? 'BY CONSULTATION' : raw.cat === 'fashion' ? 'MADE IN KOREA' : has(/\bHSA\b/i) ? 'HSA NOTIFIED' : has(/\bAVS\b/i) ? 'AVS CLEARED' : '';
   const rows = state.tab === 'form' ? (raw.form || []) : state.tab === 'prov' ? raw.prov : comp.concat([['Importer', `${COMPANY.name} (UEN ${COMPANY.uen}), Singapore`]]);
-  const tabs = [['form', t.tabF], ['prov', t.tabP], ['spec', t.tabS]].map(([id, label]) => `<button class="tlink" data-action="setTab" data-tab="${id}" style="${state.tab === id ? 'color:#0B0B0C;text-decoration:underline' : 'color:#7A7A78'}">${label}</button>`).join('');
+  const tabs = [['form', t.tabF], ['prov', t.tabP], ['spec', t.tabS]].map(([id, label]) => `<button class="tlink" data-action="setTab" data-tab="${id}" style="${state.tab === id ? 'color:#0B0B0C;text-decoration:underline' : 'color:#6B6B68'}">${label}</button>`).join('');
   const qtyBlock = svc || soldOut ? '' : `<div class="qty"><button data-action="qty" data-delta="-1">−</button><span class="mono">${state.qty}</span><button data-action="qty" data-delta="1">+</button></div>`;
   const related = suggest(raw, [raw.id], 3);
   const gallery = raw.gallery || [];
@@ -1020,7 +1043,7 @@ function cartHtml(t) {
       <div><div style="font-weight:500">${esc(p.name)}</div><div class="muted">${esc(p.origin)}</div>
         ${out ? `<p class="cart-out">${t.cartSoldOut}</p><button class="link-btn small" data-action="cartQty" data-id="${id}" data-delta="-${q}">${t.remove}</button>` : `<div class="qty" style="margin-top:10px"><button data-action="cartQty" data-id="${id}" data-delta="-1">−</button><span class="mono">${q}</span><button data-action="cartQty" data-id="${id}" data-delta="1">+</button></div>`}
       </div>
-      <span style="font-weight:500${out ? ';text-decoration:line-through;color:#7A7A78' : ''}">${sgd(p.price * q)}</span>
+      <span style="font-weight:500${out ? ';text-decoration:line-through;color:#6B6B68' : ''}">${sgd(p.price * q)}</span>
     </div>`;
   }).join('');
   const sub = ids.filter(avail).reduce((a, id) => a + findProduct(id).price * state.cart[id], 0);
@@ -1066,7 +1089,7 @@ function render() {
   } else if (state.view === 'about') body = aboutHtml(t);
 
   document.documentElement.lang = state.lang;
-  document.body.style.overflow = state.activeId || state.cartOpen || state.searchOpen || state.filterOpen ? 'hidden' : '';
+  document.body.style.overflow = state.menuOpen || state.activeId || state.cartOpen || state.searchOpen || state.filterOpen ? 'hidden' : '';
   const prevVideo = document.querySelector('.vh-media');
   const videoAt = prevVideo && prevVideo.tagName === 'VIDEO' ? prevVideo.currentTime : 0;
   document.getElementById('app').innerHTML = `
@@ -1076,6 +1099,7 @@ function render() {
     ${pdpHtml(t)}
     ${state.cartOpen ? cartHtml(t) : ''}
     ${state.searchOpen ? searchHtml(t) : ''}
+    ${state.menuOpen ? menuHtml(t) : ''}
   `;
   const video = document.querySelector('video.vh-media');
   if (video && videoAt) video.currentTime = videoAt;
@@ -1131,7 +1155,9 @@ document.addEventListener('click', (e) => {
   else if (a === 'goCat') go({ view: 'mall', cat: el.dataset.cat || 'all', origin: 'all' });
   else if (a === 'openArticle') go({ view: 'article', postId: el.dataset.id });
   else if (a === 'openProduct') openProduct(el.dataset.id);
-  else if (a === 'openSearch') openSearch();
+  else if (a === 'openSearch') { state.menuOpen = false; openSearch(); }
+  else if (a === 'openMenu') setState({ menuOpen: true, cartOpen: false, searchOpen: false });
+  else if (a === 'closeMenu') setState({ menuOpen: false });
   else if (a === 'closeSearch') setState({ searchOpen: false });
   else if (a === 'checkout') {
     const live = Object.keys(state.cart).filter((id) => id.startsWith('wc') && findProduct(id) && findProduct(id).inStock !== false && !findProduct(id).service);
@@ -1160,7 +1186,7 @@ document.addEventListener('click', (e) => {
     if (raw.service || state.b2b) closeProduct();
     else { addToCart(raw.id, state.qty); closeProduct({ cartOpen: true, cartMsg: null }); }
   }
-  else if (a === 'openCart') setState({ cartOpen: true, cartMsg: null, searchOpen: false });
+  else if (a === 'openCart') setState({ menuOpen: false, cartOpen: true, cartMsg: null, searchOpen: false });
   else if (a === 'closeCart') setState({ cartOpen: false });
   else if (a === 'cartQty') addToCart(el.dataset.id, Number(el.dataset.delta));
   else if (a === 'setOrigin') setState({ origin: el.dataset.origin });
