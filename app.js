@@ -73,6 +73,8 @@ function closeProduct(then) {
 
 function setState(patch) { Object.assign(state, patch); render(); }
 function addToCart(id, n) {
+  const p = findProduct(id);
+  if (n > 0 && p && (p.inStock === false || p.service)) return;
   const c = { ...state.cart };
   c[id] = Math.max(0, (c[id] || 0) + n);
   if (!c[id]) delete c[id];
@@ -167,12 +169,13 @@ function viewOf(p, t) {
   const svc = !!p.service, tiersOk = state.b2b && !svc;
   const price = tiersOk ? p.price * 0.55 : p.price;
   const idx = PRODUCTS.indexOf(p);
+  const soldOut = !svc && p.inStock === false;
   return {
     ...p, no: 'HM / ' + String(idx + 1).padStart(3, '0'), tag: p.vol ? 'VOL.01' : '',
     priceLabel: (svc ? t.from + ' ' : '') + sgd(price),
     priceNote: svc ? t.perPerson : tiersOk ? t.wsp : t.rrp,
-    catLabel: t.cats[p.cat], dotColor: CAT_COLOR[p.cat], showTiers: tiersOk, hasQty: !svc,
-    quickLabel: svc ? t.enquire + ' →' : state.b2b ? t.inquire + ' →' : t.add,
+    catLabel: t.cats[p.cat], dotColor: CAT_COLOR[p.cat], showTiers: tiersOk, hasQty: !svc, soldOut,
+    quickLabel: svc ? t.enquire + ' →' : soldOut ? t.soldOut : state.b2b ? t.inquire + ' →' : t.add,
     tiers: [
       { range: p.moq + '–' + (p.moq * 4 - 1), price: sgd(p.price * 0.55) },
       { range: p.moq * 4 + '–' + (p.moq * 10 - 1), price: sgd(p.price * 0.5) },
@@ -194,14 +197,14 @@ function cardHtml(p, t, h, opts = {}) {
     <button class="p-img" style="aspect-ratio:${h >= 560 ? '4 / 5' : '3 / 4'};background:${p.bg}" aria-label="${esc(p.name)}" data-action="openProduct" data-id="${p.id}">
       ${mediaHtml(p)}
       ${num}
-      <span class="cap ov-tr">${v.tag}</span>
+      ${v.soldOut ? `<span class="cap ov-tr ov-sold">${t.soldOut}</span>` : `<span class="cap ov-tr">${v.tag}</span>`}
       <span class="p-alt">${esc(p.teaser)}</span>
     </button>
     <div class="p-info">
       <span class="p-name">${esc(p.name)}</span><span class="p-price">${v.priceLabel}</span>
       <span class="muted">${esc(p.ko)}</span><span class="muted small right">${v.priceNote}</span>
       <span class="p-meta">${dotHtml(v.dotColor)}${v.catLabel}${p.origin ? ' · ' + esc(p.origin) : ''}</span>
-      <button class="link-btn small" data-action="quick" data-id="${p.id}">${v.quickLabel}</button>
+      <button class="link-btn small" data-action="quick" data-id="${p.id}"${v.soldOut ? ' disabled' : ''}>${v.quickLabel}</button>
     </div>
     ${b2bBlock}
   </article>`;
@@ -223,7 +226,7 @@ function header(t) {
   <div class="cap annbar"><span>${t.ann1}</span><span class="sep">·</span><span>${t.ann2}</span></div>
   <header class="site-header${filmHeader() ? ' on-film' : ''}">
     <nav class="hnav">
-      <button class="tlink nav-vol" data-action="nav" data-view="drop" style="${navStyle('drop')}">${t.volume}<span class="stamp stamp-sm">${t.now}</span></button>${nav('mall', t.shopAll)}${nav('brands', t.brands)}${nav('journal', t.journal)}${nav('about', t.about)}
+      <button class="tlink nav-vol" data-action="nav" data-view="drop" style="${navStyle('drop')}">${t.volume}<span class="stamp stamp-sm">${volIsOpen() ? t.now : t.soon}</span></button>${nav('mall', t.shopAll)}${nav('brands', t.brands)}${nav('journal', t.journal)}${nav('about', t.about)}
     </nav>
     <button class="logo" data-action="nav" data-view="home">
       <img class="logo-mark logo-seal" src="assets/logo/haemun-badge.svg" alt="" width="40" height="40"><img class="logo-word on-light" src="assets/logo/haemun-wordmark.svg" alt="Haemun" width="92" height="16"><img class="logo-word on-dark" src="assets/logo/haemun-wordmark-white.svg" alt="" width="92" height="16">
@@ -253,26 +256,30 @@ function miniCard(p, t) {
     <span class="mini-name">${esc(p.name)}</span><span class="muted">${viewOf(p, t).priceLabel}</span>
   </button>`;
 }
-// Next drop = the next month listed in DROP_MONTHS (data.js). Volume
-// numbers count every drop since Volume 01.
-function nextDropInfo(now = new Date()) {
-  let next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-  while (!DROP_MONTHS.includes(next.getMonth())) next = new Date(next.getFullYear(), next.getMonth() + 1, 1);
-  let vol = 0;
-  for (let d = new Date(VOL1.year, VOL1.month, 1); d <= next; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) if (DROP_MONTHS.includes(d.getMonth())) vol++;
-  const days = Math.ceil((next - now) / 86400000);
-  return { vol: String(vol).padStart(2, '0'), next, days };
+// The drop schedule hangs off VOLUME.opens (data.js). Before that date the
+// site counts down to the current volume; once it opens, the countdown runs to
+// the next drop month in DROP_MONTHS. Nothing advances by itself, so the site
+// never calls a volume open until VOLUME says it is.
+const pad2 = (n) => String(n).padStart(2, '0');
+function dropMonthAfter(d, dir = 1) {
+  let m = new Date(d.getFullYear(), d.getMonth() + dir, 1);
+  while (!DROP_MONTHS.includes(m.getMonth())) m = new Date(m.getFullYear(), m.getMonth() + dir, 1);
+  return m;
 }
+const volOpens = () => new Date(VOLUME.opens.year, VOLUME.opens.month, 1);
+const volIsOpen = (now = new Date()) => now >= volOpens();
 function dropsHtml(t) {
   const si = seasonInfo();
   const notes = POSTS.find((j) => j.cat === 'house');
   const loc = state.lang === 'ko' ? 'ko-KR' : 'en-SG';
   // The next four volumes, starting with the one that is open now.
   const steps = [];
-  let n = Number(si.curVol);
-  for (let m = new Date(si.open); steps.length < 4; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
-    if (!DROP_MONTHS.includes(m.getMonth())) continue;
-    steps.push({ n: String(n++).padStart(2, '0'), m, status: steps.length === 0 ? 'open' : steps.length === 1 ? 'next' : 'later' });
+  // Before launch the first volume is "next"; after, it is "open".
+  const first = si.preopen ? 1 : 0;
+  let n = Number(VOLUME.no);
+  for (let m = volOpens(); steps.length < 4; m = dropMonthAfter(m)) {
+    const k = steps.length + first;
+    steps.push({ n: pad2(n++), m, status: k === 0 ? 'open' : k === 1 ? 'next' : 'later' });
   }
   const cards = steps.map((v) => {
     const label = { open: t.dwOpen, next: t.dwNext, later: t.dwLater }[v.status];
@@ -330,7 +337,7 @@ function volHeroHtml(t, vol) {
     <div class="vh-film">${media}</div>
     ${film}
     <div class="vh-copy">
-      <div class="cap vh-kicker">${t.heroKicker(VOLUME.no, season)}<span class="stamp">${t.openNow}</span></div>
+      <div class="cap vh-kicker">${t.heroKicker(VOLUME.no, season)}<span class="stamp">${volIsOpen() ? t.openNow : t.comingOn(seasonInfo().date)}</span></div>
       <h1 class="vh-h1">${esc(t.heroH)}</h1>
       <p class="vh-dek">${esc(t.heroDek)}</p>
       <button class="vh-cta" data-action="nav" data-view="drop">${t.volCta(VOLUME.no)} <span aria-hidden="true">→</span></button>
@@ -345,29 +352,38 @@ function volCard(p, t, i, n) {
   const start = (VOLUME.starts[p.id] && (VOLUME.starts[p.id][state.lang] || VOLUME.starts[p.id].en)) || t.startCat[p.cat] || '';
   return `<article class="vc" id="vc-${p.id}">
     <button class="vc-img" style="background:${p.bg}" aria-label="${esc(p.name)}" data-action="openProduct" data-id="${p.id}">
-      ${mediaHtml(p)}<span class="cap ov-tl vc-idx">${i + 1} / ${n}</span>
+      ${mediaHtml(p)}<span class="cap ov-tl vc-idx">${i + 1} / ${n}</span>${v.soldOut ? `<span class="cap ov-tr ov-sold">${t.soldOut}</span>` : ''}
     </button>
     <div class="vc-meta"><span class="flex-c">${dotHtml(v.dotColor)}${v.catLabel}${p.origin ? ' · ' + esc(p.origin) : ''}</span><span>${v.priceLabel}</span></div>
     <button class="vc-name" data-action="openProduct" data-id="${p.id}">${esc(p.name)}</button>
     ${start ? `<p class="vc-start">${esc(start)}</p>` : ''}
-    <button class="link-btn small" data-action="quick" data-id="${p.id}">${v.quickLabel}</button>
+    <button class="link-btn small" data-action="quick" data-id="${p.id}"${v.soldOut ? ' disabled' : ''}>${v.quickLabel}</button>
   </article>`;
 }
 
 // The next-volume countdown, told as a voyage: the current volume left Seoul
 // on its opening day and the next one reaches Singapore on its own. The ship
 // is today.
+// open/next: the stretch the countdown spans. vol: the volume it counts down
+// to. stale: the next volume's date has passed but VOLUME was not updated.
 function seasonInfo(now = new Date()) {
-  const d = nextDropInfo(now);
-  let open = new Date(d.next.getFullYear(), d.next.getMonth() - 1, 1);
-  while (!DROP_MONTHS.includes(open.getMonth())) open = new Date(open.getFullYear(), open.getMonth() - 1, 1);
+  const opens = volOpens(), preopen = !volIsOpen(now);
+  const open = preopen ? dropMonthAfter(opens, -1) : opens;
+  const next = preopen ? opens : dropMonthAfter(opens);
   const fmt = (x) => x.toLocaleDateString(state.lang === 'ko' ? 'ko-KR' : 'en-SG', { day: 'numeric', month: 'long' });
-  const total = Math.round((d.next - open) / 86400000);
+  const total = Math.round((next - open) / 86400000);
   const day = Math.min(total, Math.max(1, Math.floor((now - open) / 86400000) + 1));
-  return { ...d, open, date: fmt(d.next), openDate: fmt(open), total, day, curVol: String(Math.max(1, Number(d.vol) - 1)).padStart(2, '0'), frac: Math.min(0.98, Math.max(0.02, (now - open) / (d.next - open))) };
+  return {
+    preopen, stale: now >= next, open, next, total, day,
+    days: Math.max(0, Math.ceil((next - now) / 86400000)),
+    date: fmt(next), openDate: fmt(open),
+    vol: preopen ? VOLUME.no : pad2(Number(VOLUME.no) + 1), curVol: VOLUME.no,
+    frac: Math.min(0.98, Math.max(0.02, (now - open) / (next - open))),
+  };
 }
 function countdownHtml(t) {
   const si = seasonInfo();
+  if (si.stale) return '';
   const season = DROP_MONTHS.length === 12 ? '' : t.seasons[si.next.getMonth()];
   const pct = (si.frac * 100).toFixed(1) + '%';
   const weeks = Math.floor(si.total / 7);
@@ -380,7 +396,7 @@ function countdownHtml(t) {
     </div>
     <div class="cd-voyage">
       <div class="cd-ends">
-        <div><span class="mono small">37.56° N</span><span class="cd-place">${t.seoul}</span><span class="cd-note">${t.cdFrom(si.curVol, si.openDate)}</span></div>
+        <div><span class="mono small">37.56° N</span><span class="cd-place">${t.seoul}</span><span class="cd-note">${si.preopen ? t.cdPrep : t.cdFrom(si.curVol, si.openDate)}</span></div>
         <div class="cd-end-r"><span class="mono small">1.35° N</span><span class="cd-place">${t.singapore}</span><span class="cd-note">${t.cdTo(si.vol, si.date)}</span></div>
       </div>
       <div class="cd-line" id="cd-line" style="--at:${pct}">
@@ -504,7 +520,7 @@ function dropHtml(t) {
     <div class="cap muted">HAEMUN / ${t.volume}</div>
     <div class="drop-head">
       <div>
-        <div class="cap vh-kicker drop-kicker">${t.heroKicker(VOLUME.no, season)}<span class="stamp">${t.openNow}</span></div>
+        <div class="cap vh-kicker drop-kicker">${t.heroKicker(VOLUME.no, season)}<span class="stamp">${volIsOpen() ? t.openNow : t.comingOn(seasonInfo().date)}</span></div>
         <h1 class="drop-h1">${t.volume}</h1>
       </div>
       <div class="drop-links"><button class="link-btn" data-action="scrollDrops">${t.howDrops} ↓</button><button class="link-btn" data-action="nav" data-view="drops">${t.pastDrops} →</button></div>
@@ -545,9 +561,11 @@ function themeHtml(t, vol) {
 
 // Past drops: a placeholder until Volume 02 opens and Volume 01 closes.
 function dropsArchiveHtml(t) {
-  const si = seasonInfo();
   const season = VOLUME.season[state.lang] || VOLUME.season.en;
-  const nextSeason = DROP_MONTHS.length === 12 ? '' : t.seasons[si.next.getMonth()];
+  const fmt = (x) => x.toLocaleDateString(state.lang === 'ko' ? 'ko-KR' : 'en-SG', { day: 'numeric', month: 'long' });
+  const nextAt = dropMonthAfter(volOpens()), nextNo = pad2(Number(VOLUME.no) + 1);
+  const nextSeason = DROP_MONTHS.length === 12 ? '' : t.seasons[nextAt.getMonth()];
+  const nextDays = Math.max(0, Math.ceil((nextAt - new Date()) / 86400000));
   return `
   <section class="sec-tight">
     <div class="cap muted">HAEMUN / ${t.pastDrops}</div>
@@ -557,15 +575,15 @@ function dropsArchiveHtml(t) {
     <div class="archive">
       <button class="arc-card" data-action="nav" data-view="drop">
         <span class="arc-img"><img src="${VOLUME.hero.wide}" alt="" loading="lazy"></span>
-        <span class="cap arc-meta"><span class="stamp">${t.openNow}</span><span>${season}</span></span>
+        <span class="cap arc-meta"><span class="stamp">${volIsOpen() ? t.openNow : t.comingOn(fmt(volOpens()))}</span><span>${season}</span></span>
         <span class="arc-title">${t.volume}</span>
         <span class="link-btn small">${t.viewVolume} →</span>
       </button>
       <div class="arc-card arc-next">
-        <span class="arc-img arc-blank"><span class="arc-no">${si.vol}</span></span>
-        <span class="cap arc-meta"><span>${t.comingOn(si.date)}</span><span>${nextSeason}</span></span>
-        <span class="arc-title">${t.volumeN(si.vol)}</span>
-        <span class="muted small">${t.daysLeft(si.days)}</span>
+        <span class="arc-img arc-blank"><span class="arc-no">${nextNo}</span></span>
+        <span class="cap arc-meta"><span>${t.comingOn(fmt(nextAt))}</span><span>${nextSeason}</span></span>
+        <span class="arc-title">${t.volumeN(nextNo)}</span>
+        <span class="muted small">${t.daysLeft(nextDays)}</span>
       </div>
     </div>
     <p class="arc-note">${esc(t.pastNote)}</p>
@@ -941,17 +959,16 @@ function pdpHtml(t) {
   const unit = tiersOk ? raw.price * 0.55 : raw.price;
   const step = tiersOk ? raw.moq : 1;
   const lineTotal = svc ? t.from + ' ' + sgd(unit) : sgd(unit * state.qty);
-  const addLabel = svc ? t.enquire : state.b2b ? t.inquire : t.add;
-  const comp = {
-    beauty: [['Status', 'HSA notified under the ASEAN Cosmetic Directive'], ['Notification no.', '[HSA REF NO.]'], ['Manufacture', 'ISO 22716 GMP, MFDS licensed facility']],
-    wellness: [['Status', 'HSA notified under the Health Supplements Guidelines'], ['Notification no.', '[HSA REF NO.]'], ['Manufacture', 'GMP certified facility']],
-    pet: [['Status', 'Imported under AVS (NParks) requirements'], ['Permit no.', '[AVS PERMIT NO.]']],
-    fashion: [['Origin', 'Made in Korea'], ['Materials', 'Fibre content labelled in English and Korean']],
-    medical: [['Providers', 'Licensed Korean medical institutions'], ['Accreditation', '[PROVIDER ACCREDITATION]'], ['Booking', 'Only after a consultation with the provider']],
-  }[raw.cat];
+  const soldOut = !svc && raw.inStock === false;
+  const addLabel = svc ? t.enquire : soldOut ? t.soldOut : state.b2b ? t.inquire : t.add;
+  // Compliance rows: the product's own attributes, else (prototype only) the sample rows.
+  const own = raw.specs || [];
+  const comp = own.length ? own : SHOW_SAMPLE_COMPLIANCE ? (SAMPLE_COMPLIANCE[raw.cat] || []) : [];
+  const has = (re) => comp.some(([k, val]) => re.test(k + ' ' + val));
+  const badge = raw.cat === 'medical' ? 'BY CONSULTATION' : raw.cat === 'fashion' ? 'MADE IN KOREA' : has(/\bHSA\b/i) ? 'HSA NOTIFIED' : has(/\bAVS\b/i) ? 'AVS CLEARED' : '';
   const rows = state.tab === 'form' ? (raw.form || []) : state.tab === 'prov' ? raw.prov : comp.concat([['Importer', `${COMPANY.name} (UEN ${COMPANY.uen}), Singapore`]]);
   const tabs = [['form', t.tabF], ['prov', t.tabP], ['spec', t.tabS]].map(([id, label]) => `<button class="tlink" data-action="setTab" data-tab="${id}" style="${state.tab === id ? 'color:#0B0B0C;text-decoration:underline' : 'color:#7A7A78'}">${label}</button>`).join('');
-  const qtyBlock = svc ? '' : `<div class="qty"><button data-action="qty" data-delta="-1">−</button><span class="mono">${state.qty}</span><button data-action="qty" data-delta="1">+</button></div>`;
+  const qtyBlock = svc || soldOut ? '' : `<div class="qty"><button data-action="qty" data-delta="-1">−</button><span class="mono">${state.qty}</span><button data-action="qty" data-delta="1">+</button></div>`;
   const related = suggest(raw, [raw.id], 3);
   const gallery = raw.gallery || [];
   const mainImg = gallery.length ? `<img src="${esc(gallery[state.photoIdx] || gallery[0])}" alt="${esc(raw.name)}" style="width:100%;height:100%;object-fit:cover;display:block">` : mediaHtml(raw);
@@ -970,13 +987,21 @@ function pdpHtml(t) {
       <div class="pdp-origin flex-c">${dotHtml(v.dotColor)}${esc(raw.origin || v.catLabel)}</div>
       <h1 class="pdp-name">${esc(raw.name)}</h1>
       <div class="pdp-ko">${esc(raw.ko)}</div>
-      <div class="pdp-price-row"><span class="pdp-price">${v.priceLabel}</span><span class="cap muted">${v.priceNote} · ${raw.cat === 'beauty' || raw.cat === 'wellness' ? 'HSA NOTIFIED' : raw.cat === 'pet' ? 'AVS CLEARED' : raw.cat === 'medical' ? 'BY CONSULTATION' : 'MADE IN KOREA'}</span></div>
-      <div class="pdp-cta">
+      <div class="pdp-price-row"><span class="pdp-price">${v.priceLabel}</span><span class="cap muted">${v.priceNote}${badge ? ' · ' + badge : ''}</span></div>
+      <div class="pdp-cta">${svc && !state.b2b ? `
+        <form class="enq" data-enq="${raw.id}">
+          <div class="enq-row"><input name="name" required autocomplete="name" placeholder="${t.enqName}" aria-label="${t.enqName}"><input name="email" type="email" required autocomplete="email" placeholder="${t.enqEmail}" aria-label="${t.enqEmail}"></div>
+          <textarea name="message" rows="3" placeholder="${t.enqMsg}" aria-label="${t.enqMsg}"></textarea>
+          <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" hidden>
+          <button class="btn-solid" type="submit"><span>${t.enqSend}</span><span class="mono">${lineTotal}</span></button>
+          <p class="enq-status" role="status" aria-live="polite"></p>
+        </form>
+        <ul class="trust"><li>${t.enqNote}</li></ul>` : `
         <div class="pdp-cta-row">
           ${qtyBlock}
-          <button class="btn-solid" data-action="addActive"><span>${addLabel}</span><span class="mono">${lineTotal}</span></button>
+          <button class="btn-solid" data-action="addActive"${soldOut ? ' disabled' : ''}><span>${addLabel}</span><span class="mono">${soldOut ? t.soldOutNote : lineTotal}</span></button>
         </div>
-        <ul class="trust">${t.trust.map((x) => `<li>${x}</li>`).join('')}</ul>
+        <ul class="trust">${t.trust.map((x) => `<li>${x}</li>`).join('')}</ul>`}
       </div>
       <div class="pdp-tabs">${tabs}</div>
       <div class="pdp-rows">${state.tab === 'form' && raw.desc && raw.desc.length ? `<div class="pdp-desc">${raw.desc.map((line) => line.startsWith('\u2022') ? `<p class="pdp-li">${esc(line.slice(1).trim())}</p>` : `<p>${esc(line)}</p>`).join('')}</div>` : ''}${rows.map(([k, val]) => `<div class="pdp-row"><span class="mono small muted">${esc(k)}</span><span>${esc(val)}</span></div>`).join('')}</div>
@@ -987,19 +1012,20 @@ function pdpHtml(t) {
 
 function cartHtml(t) {
   const ids = Object.keys(state.cart).filter(findProduct);
+  const avail = (id) => findProduct(id).inStock !== false;
   const lines = ids.map((id) => {
-    const p = findProduct(id), q = state.cart[id];
+    const p = findProduct(id), q = state.cart[id], out = !avail(id);
     return `<div class="cart-line">
       <div class="cart-thumb" style="background:${p.bg}">${mediaHtml(p, false)}</div>
       <div><div style="font-weight:500">${esc(p.name)}</div><div class="muted">${esc(p.origin)}</div>
-        <div class="qty" style="margin-top:10px"><button data-action="cartQty" data-id="${id}" data-delta="-1">−</button><span class="mono">${q}</span><button data-action="cartQty" data-id="${id}" data-delta="1">+</button></div>
+        ${out ? `<p class="cart-out">${t.cartSoldOut}</p><button class="link-btn small" data-action="cartQty" data-id="${id}" data-delta="-${q}">${t.remove}</button>` : `<div class="qty" style="margin-top:10px"><button data-action="cartQty" data-id="${id}" data-delta="-1">−</button><span class="mono">${q}</span><button data-action="cartQty" data-id="${id}" data-delta="1">+</button></div>`}
       </div>
-      <span style="font-weight:500">${sgd(p.price * q)}</span>
+      <span style="font-weight:500${out ? ';text-decoration:line-through;color:#7A7A78' : ''}">${sgd(p.price * q)}</span>
     </div>`;
   }).join('');
-  const sub = ids.reduce((a, id) => a + findProduct(id).price * state.cart[id], 0);
+  const sub = ids.filter(avail).reduce((a, id) => a + findProduct(id).price * state.cart[id], 0);
   const last = findProduct(ids[ids.length - 1]);
-  const pairs = last ? suggest(last, ids, 2).filter((p) => !p.service) : [];
+  const pairs = last ? suggest(last, ids, 2).filter((p) => !p.service && p.inStock !== false) : [];
   const ship = !ids.length || !FREE_SHIP ? '' : sub >= FREE_SHIP
     ? `<div class="ship"><div class="ship-bar"><span style="width:100%"></span></div><p>${t.shipDone}</p></div>`
     : `<div class="ship"><div class="ship-bar"><span style="width:${Math.round((sub / FREE_SHIP) * 100)}%"></span></div><p>${t.shipTo(sgd(FREE_SHIP - sub))}</p></div>`;
@@ -1016,7 +1042,7 @@ function cartHtml(t) {
       <div class="cart-foot">
         <div class="flex-b" style="font-size:14px;font-weight:500"><span>${t.subtotal}</span><span>${sgd(sub)}</span></div>
         <div class="muted" style="margin-top:6px">${t.gst}</div>
-        ${state.cartMsg ? `<p class="cart-msg">${state.cartMsg}</p>` : ''}<button class="btn-solid cap" data-action="checkout" style="width:100%;margin-top:20px;justify-content:center" ${ids.length ? '' : 'disabled'}>${t.checkout}</button>
+        ${state.cartMsg ? `<p class="cart-msg">${state.cartMsg}</p>` : ''}<button class="btn-solid cap" data-action="checkout" style="width:100%;margin-top:20px;justify-content:center" ${ids.some(avail) ? '' : 'disabled'}>${t.checkout}</button>
       </div>
     </aside>
   </div>`;
@@ -1108,7 +1134,7 @@ document.addEventListener('click', (e) => {
   else if (a === 'openSearch') openSearch();
   else if (a === 'closeSearch') setState({ searchOpen: false });
   else if (a === 'checkout') {
-    const live = Object.keys(state.cart).filter((id) => id.startsWith('wc') && findProduct(id));
+    const live = Object.keys(state.cart).filter((id) => id.startsWith('wc') && findProduct(id) && findProduct(id).inStock !== false && !findProduct(id).service);
     if (!live.length) { setState({ cartMsg: T[state.lang].demoNote }); return; }
     setState({ cartMsg: T[state.lang].toCheckout });
     location.href = `${WP_SITE}/?haemun_cart=${live.map((id) => id.slice(2) + ':' + state.cart[id]).join(',')}`;
@@ -1117,6 +1143,7 @@ document.addEventListener('click', (e) => {
   else if (a === 'photoStep') stepPhoto(Number(el.dataset.delta));
   else if (a === 'quick') {
     const p = PRODUCTS.find((x) => x.id === el.dataset.id);
+    if (!p || (p.inStock === false && !p.service)) return;
     if (p.service || state.b2b) openProduct(p.id, { qty: state.b2b && !p.service ? p.moq : 1, tab: p.service ? 'form' : 'spec' });
     else { addToCart(p.id, 1); setState({ cartOpen: true }); }
   }
@@ -1129,6 +1156,7 @@ document.addEventListener('click', (e) => {
   }
   else if (a === 'addActive') {
     const raw = PRODUCTS.find((p) => p.id === state.activeId);
+    if (!raw || (raw.inStock === false && !raw.service)) return;
     if (raw.service || state.b2b) closeProduct();
     else { addToCart(raw.id, state.qty); closeProduct({ cartOpen: true, cartMsg: null }); }
   }
@@ -1162,3 +1190,24 @@ document.addEventListener('click', (e) => {
 Object.assign(state, fromHash());
 render();
 Promise.allSettled([loadProducts(), loadPosts(), loadBrands()]).finally(() => setState({ loading: false }));
+
+// Medical travel enquiries from the product page. Handled in the DOM, not
+// through render(), so typing is never interrupted.
+document.addEventListener('submit', (e) => {
+  const form = e.target.closest('form[data-enq]');
+  if (!form) return;
+  e.preventDefault();
+  const t = T[state.lang], f = new FormData(form), p = findProduct(form.dataset.enq);
+  if (f.get('botcheck')) return;
+  const status = form.querySelector('.enq-status'), btn = form.querySelector('button[type=submit]');
+  const fields = { name: String(f.get('name') || '').trim(), email: String(f.get('email') || '').trim(), package: p ? p.name : '', message: String(f.get('message') || '').trim() || '-', language: state.lang === 'ko' ? 'Korean' : 'English' };
+  const subject = 'Medical travel enquiry: ' + fields.package + ' from ' + fields.name;
+  btn.disabled = true; status.textContent = t.enqSending; status.className = 'enq-status';
+  sendInquiry(subject, fields).then((ok) => {
+    btn.disabled = false;
+    if (ok) { form.reset(); status.textContent = t.enqOk; status.className = 'enq-status ok'; return; }
+    status.textContent = t.enqFail + ' ';
+    const a = document.createElement('a'); a.href = mailtoHref(subject, fields); a.textContent = t.enqMail;
+    status.appendChild(a); status.className = 'enq-status';
+  });
+});

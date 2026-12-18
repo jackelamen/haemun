@@ -182,7 +182,7 @@ function tradeHtml(t) {
         <ul><li>A physical shop, clinic, spa or hotel boutique that customers can visit</li><li>A registered business (UEN or equivalent)</li><li>An edit that fits Haemun, so we say no sometimes</li><li>Agreement to the online exclusivity rule</li></ul>
         <p class="muted">Access to the order sheet and wholesale prices will be password protected once accounts open.</p>
       </div>
-      ${TRADE.applied ? `<div class="tr-done"><div class="cap">Preview</div><h3>Thank you.</h3><p>In the live portal we would reply within two working days. Nothing was sent from this preview.</p><button class="link-btn" data-tr="reset">Fill in again</button></div>` : `
+      ${TRADE.applied ? `<div class="tr-done"><div class="cap">Application sent</div><h3>Thank you.</h3><p>We will reply from ${CONTACT_EMAIL} within two working days.</p><button class="link-btn" data-tr="reset">Send another</button></div>` : `
       <form class="tr-form" data-tr-form>
         <label>Business name<input required name="biz" autocomplete="organization"></label>
         <label>Type of business<select name="type"><option>Boutique or concept store</option><option>Pharmacy or wellness shop</option><option>Clinic or spa</option><option>Hotel retail</option><option>Other physical retail</option></select></label>
@@ -192,7 +192,9 @@ function tradeHtml(t) {
         <label>Email<input required type="email" name="email" autocomplete="email"></label>
         <label class="tr-wide">Categories you are interested in<input name="cats" placeholder="e.g. beauty, wellness"></label>
         <label class="tr-check tr-wide"><input type="checkbox" required> I understand that Haemun is the sole online distributor of its brands, and that I may not sell them online.</label>
+        <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" hidden>
         <button class="btn-solid cap tr-wide" type="submit">Submit application <span>→</span></button>
+        <p class="tr-wide enq-status" role="status" aria-live="polite"></p>
       </form>`}
     </div>
   </section>
@@ -273,8 +275,21 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('submit', (e) => {
   if (!e.target.matches('[data-tr-form]')) return;
-  e.preventDefault(); TRADE.applied = true;
-  const y = window.scrollY; render(); window.scrollTo(0, y);
+  e.preventDefault();
+  const form = e.target, f = new FormData(form);
+  if (f.get('botcheck')) return;
+  const val = (k) => String(f.get(k) || '').trim() || '-';
+  const fields = { business: val('biz'), type: val('type'), address: val('addr'), country: val('country'), name: val('name'), email: val('email'), categories: val('cats') };
+  const subject = 'Trade application: ' + fields.business + ' (' + fields.country + ')';
+  const status = form.querySelector('.enq-status'), btn = form.querySelector('button[type=submit]');
+  btn.disabled = true; status.textContent = 'Sending…'; status.className = 'tr-wide enq-status';
+  sendInquiry(subject, fields).then((ok) => {
+    btn.disabled = false;
+    if (ok) { TRADE.applied = true; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+    status.textContent = 'That did not send, but nothing is lost. ';
+    const a = document.createElement('a'); a.href = mailtoHref(subject, fields); a.textContent = 'Email it to us instead →';
+    status.appendChild(a);
+  });
 });
 document.addEventListener('submit', (e) => {
   if (!e.target.matches('[data-tr-login]')) return;

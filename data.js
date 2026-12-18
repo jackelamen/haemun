@@ -11,6 +11,33 @@ const COMPANY = { name: 'Haemun Pte. Ltd.', uen: '202654912M', street: '51 Goldh
 const CONTACT_EMAIL = 'info@haemun.com';
 
 const WP_SITE = 'https://checkout.haemun.com';
+
+// Web3Forms sends site forms (medical enquiries, trade applications) to
+// info@haemun.com. The key is safe to be public: it can only mail that inbox.
+const WEB3FORMS_KEY = '9ac65806-ae25-4a5f-ba65-23eab421ec45';
+function sendInquiry(subject, fields) {
+  return fetch('https://api.web3forms.com/submit', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ access_key: WEB3FORMS_KEY, subject, from_name: 'Haemun website', replyto: fields.email || '', ...fields }),
+  }).then((r) => r.json()).then((res) => res.success === true).catch(() => false);
+}
+const mailtoHref = (subject, fields) => 'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent(subject)
+  + '&body=' + encodeURIComponent(Object.entries(fields).map(([k, v]) => k + ': ' + v).join('\n').slice(0, 1500));
+
+// Compliance details come from each product's own Attributes in WooCommerce
+// (Products > Edit > Product data > Attributes, "Visible on the product page"),
+// e.g. "HSA notification no." = "NOT-123456". They show in the Compliance tab.
+// Until real products are in, SHOW_SAMPLE_COMPLIANCE fills products that have
+// none with the sample rows below. Set it to false at launch, so no product
+// ever shows a placeholder or a claim it has not earned.
+const SHOW_SAMPLE_COMPLIANCE = true;
+const SAMPLE_COMPLIANCE = {
+  beauty: [['Status', 'HSA notified under the ASEAN Cosmetic Directive'], ['Notification no.', '[HSA REF NO.]'], ['Manufacture', 'ISO 22716 GMP, MFDS licensed facility']],
+  wellness: [['Status', 'HSA notified under the Health Supplements Guidelines'], ['Notification no.', '[HSA REF NO.]'], ['Manufacture', 'GMP certified facility']],
+  pet: [['Status', 'Imported under AVS (NParks) requirements'], ['Permit no.', '[AVS PERMIT NO.]']],
+  fashion: [['Origin', 'Made in Korea'], ['Materials', 'Fibre content labelled in English and Korean']],
+  medical: [['Providers', 'Licensed Korean medical institutions'], ['Accreditation', '[PROVIDER ACCREDITATION]'], ['Booking', 'Only after a consultation with the provider']],
+};
 // API calls go to /wp-json on this site's own domain, which vercel.json
 // forwards to WordPress. Same-origin means no CORS rules to keep in sync
 // when the site's domain changes. (Checkout links still use WP_SITE.)
@@ -39,12 +66,15 @@ const FREE_SHIP = 120;
 // June, September and December (months are 0-based). To go monthly, set
 // DROP_MONTHS to [0,1,2,3,4,5,6,7,8,9,10,11] and update the wording in T.
 const DROP_MONTHS = [2, 5, 8, 11];
-const VOL1 = { year: 2026, month: 8 }; // Volume 01: Autumn 2026
 
 // The current volume, as shown in the landing-page hero. Its products are
 // whichever WooCommerce products carry a tag containing "volume" (currently
 // "Volume 01"). To launch a new volume: tag its products, swap these images,
-// and bump the number and season.
+// and bump the number, season and opening month.
+//   opens                  the month this volume opens (0-based month). The
+//                          whole schedule hangs off this: before that date the
+//                          site counts down to it, after it the volume is open
+//                          and the countdown runs to the next drop month.
 //   hero.wide / hero.tall  stills for desktop (16:9) and phone (3:4)
 //   hero.video / videoTall  muted ambient loop (MP4); leave null until it exists
 //   hero.film               full film with sound, opened by "Watch the film"
@@ -59,10 +89,11 @@ const CAT_IMAGES = {
 
 const VOLUME = {
   no: '01',
-  season: { en: 'Autumn 2026', ko: '2026 가을' },
+  opens: { year: 2027, month: 2 }, // 1 March 2027, launch
+  season: { en: 'Spring 2027', ko: '2027 봄' },
   intro: {
-    en: 'Six pieces, one from each category, chosen in person in Korea this autumn. Each is made in a small batch, so when a piece sells out it is gone until its maker makes more.',
-    ko: '이번 가을 한국에서 직접 고른, 카테고리마다 하나씩 여섯 가지 제품입니다. 모두 소량 생산이라 품절되면 메이커가 다시 만들 때까지 구할 수 없습니다.',
+    en: 'Six pieces, one from each category, chosen in person in Korea this season. Each is made in a small batch, so when a piece sells out it is gone until its maker makes more.',
+    ko: '이번 시즌 한국에서 직접 고른, 카테고리마다 하나씩 여섯 가지 제품입니다. 모두 소량 생산이라 품절되면 메이커가 다시 만들 때까지 구할 수 없습니다.',
   },
   hero: {
     wide: 'assets/volumes/vol-01-hero-wide.jpg',
@@ -120,13 +151,14 @@ function guessCat(wcCategories) {
 // defaults — they're irrelevant anyway once a real photo is present,
 // since mediaHtml() always prefers a real photo over the illustration.
 function mapWcProduct(p) {
+  const cat = guessCat(p.categories);
   const minorUnit = p.prices && p.prices.currency_minor_unit != null ? Number(p.prices.currency_minor_unit) : 2;
   const price = p.prices ? Number(p.prices.price) / Math.pow(10, minorUnit) : 0;
   const images = [...new Set((p.images || []).map((img) => img.src).filter(Boolean))];
   return {
     id: 'wc' + p.id,
     vol: (p.tags || []).some((tg) => /volume/i.test(tg.name)),
-    cat: guessCat(p.categories),
+    cat,
     shape: 'jar', bg: '#DEDEDA', fill: '#0B0B0C', // unused once `photo` is set
     photo: images[0] || null,
     thumb: ((p.images || [])[0] || {}).thumbnail || images[0] || null, // 300px square, for small tiles
@@ -138,7 +170,8 @@ function mapWcProduct(p) {
     ko: '',
     origin: (p.brands && p.brands[0] && stripTags(p.brands[0].name)) || '',
     moq: 1,
-    service: false,
+    service: cat === 'medical', // medical travel is enquired about, not bought
+    specs: (p.attributes || []).map((at) => [stripTags(at.name), (at.terms || []).map((tm) => stripTags(tm.name)).join(', ')]).filter(([k, v]) => k && v),
     teaser: stripTags(p.short_description) || htmlToBlocks(p.description).slice(0, 2).join(' ').slice(0, 180),
     desc: htmlToBlocks(p.description || p.short_description),
     form: [],
@@ -340,7 +373,7 @@ Object.assign(T.en, {
   edNext: 'Next story', edShare: 'Copy link', edCopied: 'Link copied',
   // Countdown band (home)
   cdKicker: 'Next volume', cdDays: (n) => (n === 1 ? 'day' : 'days'), cdUntil: (vol, season, date) => `until Volume ${vol}${season ? ' · ' + season : ''} opens on ${date}`,
-  cdFrom: (vol, date) => `Volume ${vol} opened ${date}`, cdTo: (vol, date) => `Volume ${vol} arrives ${date}`,
+  cdFrom: (vol, date) => `Volume ${vol} opened ${date}`, cdPrep: 'Being chosen in Korea now', soon: 'Soon', soldOut: 'Sold out', soldOutNote: 'Back when the maker makes more', cartSoldOut: 'Sold out since you added it. It will not be charged.', remove: 'Remove', enqName: 'Your name', enqEmail: 'Email', enqMsg: 'When would you like to go, and what would you like looked at?', enqSend: 'Send enquiry', enqSending: 'Sending…', enqOk: 'Thank you. We will reply from info@haemun.com within two working days.', enqFail: 'That did not send, but nothing is lost.', enqMail: 'Email it to us instead →', enqNote: 'No payment now. Treatment is booked only after a consultation with the provider.', cdTo: (vol, date) => `Volume ${vol} arrives ${date}`,
   cdToday: (d, n) => `Today · day ${d} of ${n}`, cdSee: 'See what’s in this volume',
   // How the drops work (volume page)
   dwKicker: 'Drops, explained',
@@ -438,7 +471,7 @@ Object.assign(T.ko, {
   edCover: '커버 스토리', edContents: '이번 호의 이야기', edStories: (n) => `이야기 ${n}편`, edBy: '글',
   edNext: '다음 이야기', edShare: '링크 복사', edCopied: '링크가 복사되었습니다',
   cdKicker: '다음 호', cdDays: () => '일', cdUntil: (vol, season, date) => `제${Number(vol)}호${season ? ' · ' + season : ''} 공개까지 (${date})`,
-  cdFrom: (vol, date) => `제${Number(vol)}호 ${date} 공개`, cdTo: (vol, date) => `제${Number(vol)}호 ${date} 도착`,
+  cdFrom: (vol, date) => `제${Number(vol)}호 ${date} 공개`, cdPrep: '지금 한국에서 고르는 중', soon: '곧', soldOut: '품절', soldOutNote: '메이커가 다시 만들면 돌아옵니다', cartSoldOut: '담은 뒤 품절되었습니다. 결제되지 않습니다.', remove: '삭제', enqName: '이름', enqEmail: '이메일', enqMsg: '언제 가실 예정이고 어떤 상담을 원하시는지 알려 주세요.', enqSend: '문의 보내기', enqSending: '보내는 중…', enqOk: '감사합니다. 영업일 기준 2일 안에 info@haemun.com에서 답변드리겠습니다.', enqFail: '전송하지 못했지만 내용은 그대로 있습니다.', enqMail: '이메일로 보내기 →', enqNote: '지금 결제하지 않습니다. 시술은 병원 상담 후에만 예약됩니다.', cdTo: (vol, date) => `제${Number(vol)}호 ${date} 도착`,
   cdToday: (d, n) => `오늘 · ${n}일 중 ${d}일째`, cdSee: '이번 호 보기',
   dwKicker: '드롭 안내',
   dwLead: '호는 카탈로그가 아닙니다. 한국에서 직접 고른 여섯 가지 제품을 한 번에 선보이는 짧은 시즌 에디트이며, 요청한다고 다시 채워지지 않는 소량 생산입니다.',

@@ -1109,3 +1109,22 @@ button:disabled { opacity: .35; cursor: not-allowed; }
   .ci-th { width: 48px; height: 48px; }
   .ci-desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* Sold out */
+.ov-sold { background: #0B0B0C; color: #FFFFFF; padding: 4px 8px; letter-spacing: .12em; }
+.link-btn:disabled { color: #9A9A97 !important; text-decoration: none !important; cursor: default; }
+.btn-solid:disabled { background: #E2E1DD; color: #5E5E5B; border-color: #E2E1DD; cursor: default; }
+.btn-solid:disabled:hover { background: #E2E1DD; color: #5E5E5B; }
+.cart-out { margin: 8px 0 4px; font-size: 12px; color: #C1272D; }
+
+/* Enquiry form (medical travel, trade) */
+.enq { display: grid; gap: 8px; }
+.enq-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.enq input, .enq textarea { width: 100%; font: inherit; font-size: 14px; padding: 12px 14px; border: 1px solid #CFCFCB; background: #FFFFFF; color: #0B0B0C; border-radius: 0; }
+.enq textarea { resize: vertical; min-height: 84px; }
+.enq input:focus, .enq textarea:focus { outline: none; border-color: #0B0B0C; }
+.enq .btn-solid { width: 100%; }
+.enq-status { margin: 4px 0 0; font-size: 13px; color: #5E5E5B; min-height: 1em; }
+.enq-status.ok { color: #2E6B5E; }
+.enq-status a { color: #0B0B0C; font-weight: 500; }
+@media (max-width: 760px) { .enq-row { grid-template-columns: 1fr; } }
